@@ -1082,24 +1082,11 @@ td {
               </select>
 
               <div id="cashBox">
-                <input type="hidden" id="cashReceived" value="0">
-                <div class="quick-cash" style="margin-top:10px">
-                  <button type="button" onclick="setCashExact()">Uang Pas</button>
-                  <button type="button" onclick="addCash(10000)">+10k</button>
-                  <button type="button" onclick="addCash(20000)">+20k</button>
-                  <button type="button" onclick="addCash(50000)">+50k</button>
-                  <button type="button" onclick="addCash(100000)">+100k</button>
-                  <button type="button" style="flex:0 0 32px;min-width:32px;background:#fef2f2 !important;color:#dc2626 !important;border-color:#fca5a5 !important" title="Reset Uang Tunai" onclick="resetCash()">C</button>
-                </div>
+                <label>Uang dari Pembeli</label>
+                <input id="cashReceived" type="number" min="0" placeholder="0" oninput="renderChange()">
                 <div class="change-box">
-                  <div>
-                    <span style="font-size:11px;color:var(--text-muted);display:block">Uang Diterima:</span>
-                    <b style="font-size:14px;color:var(--text-main)">Rp <span id="cashDisplay">0</span></b>
-                  </div>
-                  <div style="text-align:right">
-                    <span class="change-label">Kembalian:</span>
-                    <div class="change-amount">Rp <span id="changeView">0</span></div>
-                  </div>
+                  <span class="change-label">Kembalian:</span>
+                  <span class="change-amount">Rp <span id="changeView">0</span></span>
                 </div>
               </div>
 
@@ -1927,13 +1914,13 @@ function quickAddCart(idx) {
   playBeep();
 }
 
-// Keranjang & Input Qty Langsung
+// Keranjang
 function addToCart(idx, qty = 1) {
   const p = productData[idx];
   if (!p) return;
   const ex = cartData.find(c => c.productIndex === idx);
   if (ex) {
-    ex.qty = Number((Number(ex.qty) + Number(qty)).toFixed(2));
+    ex.qty += qty;
   } else {
     cartData.push({
       productIndex: idx,
@@ -1948,37 +1935,9 @@ function addToCart(idx, qty = 1) {
   renderCart();
 }
 
-function updateCartQtyDirect(i, val) {
-  if (!cartData[i]) return;
-  const cleaned = String(val).replace(',', '.').trim();
-  const num = parseFloat(cleaned);
-  if (!isNaN(num) && num > 0) {
-    cartData[i].qty = Number(num.toFixed(2));
-    const subtotalEl = document.getElementById('subtotal-' + i);
-    if (subtotalEl) {
-      subtotalEl.textContent = 'Rp ' + rupiah(Math.round(cartData[i].price * cartData[i].qty));
-    }
-    const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
-    document.getElementById('totalView').textContent = rupiah(total);
-    renderChange();
-  }
-}
-
-function finishCartQty(i, val) {
-  if (!cartData[i]) return;
-  const cleaned = String(val).replace(',', '.').trim();
-  const num = parseFloat(cleaned);
-  if (isNaN(num) || num <= 0) {
-    removeCart(i);
-  } else {
-    cartData[i].qty = Number(num.toFixed(2));
-    renderCart();
-  }
-}
-
 function changeCartQty(i, delta) {
   if (!cartData[i]) return;
-  const newQty = Number((Number(cartData[i].qty) + delta).toFixed(2));
+  const newQty = cartData[i].qty + delta;
   if (newQty <= 0) {
     removeCart(i);
   } else {
@@ -1990,7 +1949,8 @@ function changeCartQty(i, delta) {
 function clearCart() {
   if (!cartData.length) return;
   cartData = [];
-  resetCash();
+  const cr = document.getElementById('cashReceived');
+  if (cr) cr.value = '';
   renderCart();
 }
 
@@ -1999,43 +1959,38 @@ function renderCart() {
   if (!cartData.length) {
     el.innerHTML = '<p style="text-align:center;padding:24px;color:var(--on-surface-variant)">Keranjang belanja kosong</p>';
     document.getElementById('totalView').textContent = '0';
-    resetCash();
+    renderChange();
     return;
   }
 
   el.innerHTML = `
     <table class="cart-table">
       <thead>
-        <tr>
-          <th>Barang</th>
-          <th style="width:75px;text-align:center">Qty</th>
-          <th style="text-align:right">Subtotal</th>
-          <th style="width:30px;text-align:center"></th>
-        </tr>
+        <tr><th>Barang</th><th style="width:100px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
       </thead>
       <tbody>
         ${cartData.map((c, i) => `
           <tr>
             <td>
               <b style="color:var(--text-main)">${esc(c.name)}</b><br>
-              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)} / ${esc(c.unit || 'PCS')}</span>
+              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)}</span>
             </td>
             <td style="text-align:center">
-              <input type="number" step="any" min="0" class="cart-qty-input" value="${c.qty}" onfocus="this.select()" oninput="updateCartQtyDirect(${i}, this.value)" onchange="finishCartQty(${i}, this.value)">
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
+                <span style="font-weight:700;min-width:24px;color:var(--text-main)">${c.qty}</span>
+                <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
+              </div>
             </td>
-            <td style="text-align:right" class="price-cell">
-              <b id="subtotal-${i}" style="color:var(--text-main);font-size:14px;font-weight:700">Rp ${rupiah(Math.round(c.price * c.qty))}</b>
-            </td>
-            <td style="text-align:center">
-              <button class="cart-del-btn" title="Hapus item" onclick="removeCart(${i})">&times;</button>
-            </td>
+            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(c.price * c.qty)}</b></td>
+            <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
           </tr>
         `).join('')}
       </tbody>
     </table>
   `;
 
-  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
+  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
   document.getElementById('totalView').textContent = rupiah(total);
   renderChange();
 }
@@ -2046,16 +2001,14 @@ function removeCart(i) {
 }
 
 function renderChange() {
-  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
+  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
   const cr = document.getElementById('cashReceived');
   const cash = Number((cr ? cr.value : 0) || 0);
 
-  const disp = document.getElementById('cashDisplay');
-  if (disp) disp.textContent = rupiah(cash);
-
-  const diff = cash > 0 ? (cash - total) : 0;
   const chView = document.getElementById('changeView');
-  if (chView) chView.textContent = rupiah(Math.max(0, diff));
+  if (chView) {
+    chView.textContent = rupiah(Math.max(0, cash - total));
+  }
 
   const cb = document.getElementById('cashBox');
   const ps = document.getElementById('paymentSelect');
@@ -2065,26 +2018,6 @@ function renderChange() {
 }
 const pSel = document.getElementById('paymentSelect');
 if (pSel) pSel.addEventListener('change', renderChange);
-
-function setCashExact() {
-  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
-  const cr = document.getElementById('cashReceived');
-  if (cr) cr.value = total;
-  renderChange();
-}
-
-function addCash(amount) {
-  const cr = document.getElementById('cashReceived');
-  const current = Number((cr ? cr.value : 0) || 0);
-  if (cr) cr.value = current + amount;
-  renderChange();
-}
-
-function resetCash() {
-  const cr = document.getElementById('cashReceived');
-  if (cr) cr.value = 0;
-  renderChange();
-}
 
 // CHECKOUT & CETAK STRUK
 async function checkout() {
@@ -2097,19 +2030,14 @@ async function checkout() {
     }
   }
 
-  const amount = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
-  const profit = Math.round(cartData.reduce((s, c) => s + (c.price - (c.cost || 0)) * c.qty, 0));
+  const amount = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
+  const profit = cartData.reduce((s, c) => s + (c.price - (c.cost || 0)) * c.qty, 0);
   const ps = document.getElementById('paymentSelect');
   const isTunai = ps ? (ps.value === 'Tunai') : true;
-  let cash = Number(document.getElementById('cashReceived').value || 0);
-
-  // Jika kasir langsung klik bayar tanpa klik tombol nominal (masih 0), otomatis anggap UANG PAS!
-  if (isTunai && cash === 0) {
-    cash = amount;
-  }
+  const cash = Number(document.getElementById('cashReceived').value || 0);
 
   if (isTunai && cash < amount) {
-    return alert('Uang tunai diterima (Rp ' + rupiah(cash) + ') kurang dari total tagihan (Rp ' + rupiah(amount) + ').\nSilakan klik tombol Uang Pas atau nominal (+10k, +20k, dll).');
+    return alert('Uang dari pembeli (Rp ' + rupiah(cash) + ') kurang dari total tagihan (Rp ' + rupiah(amount) + ').');
   }
 
   // 1. Kurangi stok lokal
@@ -2142,7 +2070,7 @@ async function checkout() {
 
   playSuccessSound();
   cartData = [];
-  resetCash();
+  document.getElementById('cashReceived').value = '';
   renderCart();
   renderQuickGrid();
   updateSyncBadge();
