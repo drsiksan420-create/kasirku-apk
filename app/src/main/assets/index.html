@@ -639,13 +639,16 @@ td {
 
 .qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .qty-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
   font-weight: bold;
-  font-size: 15px;
+  font-size: 14px;
   padding: 0;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .qty-btn.minus {
   background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
@@ -656,6 +659,53 @@ td {
   background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
   color: #ffffff !important;
   border: 1px solid #166534 !important;
+}
+
+.qty-val {
+  font-weight: 700;
+  min-width: 28px;
+  text-align: center;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px dashed transparent;
+  transition: all 0.15s ease;
+  font-size: 13px;
+  user-select: none;
+}
+.qty-val:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.cart-frac-row {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.frac-btn {
+  background: #ffffff !important;
+  color: #166534 !important;
+  border: 1px solid #86efac !important;
+  border-radius: 3px !important;
+  padding: 1px 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  min-width: 22px;
+  transition: all 0.1s ease;
+}
+.frac-btn:hover {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+}
+.frac-btn.active {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
 }
 
 /* Total Display */
@@ -1476,8 +1526,8 @@ function saveLocal() {
 function loadLocal() {
   productData = read(KEYS.products, [
     { code: '899123456001', name: 'Beras Ramos 5kg', price: 68000, cost: 62000, stock: 20, unit: 'Karung', min: 3 },
-    { code: '899123456002', name: 'Minyak Goreng 1L', price: 18000, cost: 15500, stock: 35, unit: 'PCS', min: 5 },
-    { code: '899123456003', name: 'Gula Pasir 1kg', price: 17500, cost: 15000, stock: 40, unit: 'PCS', min: 5 },
+    { code: '899123456002', name: 'Minyak Goreng 1L', price: 18000, cost: 15500, stock: 35, unit: 'Liter', min: 5 },
+    { code: '899123456003', name: 'Gula Pasir 1kg', price: 17500, cost: 15000, stock: 40, unit: 'KG', min: 5 },
     { code: '899123456004', name: 'Telur Ayam 1kg', price: 29000, cost: 26000, stock: 15, unit: 'KG', min: 3 },
     { code: '899123456005', name: 'Kopi Sachet', price: 2000, cost: 1500, stock: 100, unit: 'PCS', min: 10 }
   ]);
@@ -1877,13 +1927,21 @@ function quickAddCart(idx) {
   playBeep();
 }
 
-// Keranjang
+// Keranjang & Satuan Pecahan (KG, Liter, dll)
+function isFractionalUnit(unit, name = '') {
+  const u = String(unit || '').toUpperCase().trim();
+  if (u === 'KG' || u === 'LITER' || u === 'L' || u === 'LTR' || u === 'GRAM' || u === 'GR') return true;
+  const n = String(name || '').toLowerCase();
+  if (/\b(kg|kilo|liter|ltr|gram|gr|telur|minyak)\b/i.test(n)) return true;
+  return false;
+}
+
 function addToCart(idx, qty) {
   const p = productData[idx];
   if (!p) return;
   const ex = cartData.find(c => c.productIndex === idx);
   if (ex) {
-    ex.qty = Number((ex.qty + qty).toFixed(2));
+    ex.qty = Number((Number(ex.qty) + Number(qty)).toFixed(2));
   } else {
     cartData.push({
       productIndex: idx,
@@ -1898,13 +1956,59 @@ function addToCart(idx, qty) {
   renderCart();
 }
 
+function setCartQty(i, qty) {
+  if (!cartData[i]) return;
+  const val = Number(parseFloat(qty).toFixed(2));
+  if (val <= 0) {
+    removeCart(i);
+  } else {
+    cartData[i].qty = val;
+    renderCart();
+  }
+}
+
+function editCartQtyDirect(i) {
+  const item = cartData[i];
+  if (!item) return;
+  const isFrac = isFractionalUnit(item.unit, item.name);
+  const promptMsg = isFrac
+    ? `Ubah takaran "${item.name}" (${item.unit || 'KG/Liter'}):\nKetik angka pecahan atau desimal.\nContoh: 0.25 (seperempat), 0.5 (setengah), 0.75 (tiga perempat), 1.5, dll`
+    : `Ubah jumlah "${item.name}":\nMasukkan angka jumlah:`;
+  const res = prompt(promptMsg, item.qty);
+  if (res === null) return;
+  const cleaned = res.replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (isNaN(num) || num <= 0) {
+    alert('Masukkan angka jumlah yang valid (lebih dari 0).');
+    return;
+  }
+  setCartQty(i, num);
+}
+
 function changeCartQty(i, delta) {
   if (!cartData[i]) return;
-  const newQty = Number((cartData[i].qty + delta).toFixed(2));
+  const item = cartData[i];
+  const cur = Number(item.qty);
+  const isFrac = isFractionalUnit(item.unit, item.name);
+
+  let newQty;
+  if (isFrac) {
+    if (delta > 0) {
+      if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
+      else newQty = Number((cur + 1).toFixed(2));
+    } else {
+      if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
+      else if (cur <= 0.25) newQty = 0;
+      else newQty = Number((cur - 1).toFixed(2));
+    }
+  } else {
+    newQty = Number((cur + delta).toFixed(2));
+  }
+
   if (newQty <= 0) {
     removeCart(i);
   } else {
-    cartData[i].qty = newQty;
+    item.qty = newQty;
     renderCart();
   }
 }
@@ -1927,31 +2031,42 @@ function renderCart() {
   el.innerHTML = `
     <table class="cart-table">
       <thead>
-        <tr><th>Barang</th><th style="width:100px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
+        <tr><th>Barang</th><th style="width:110px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:28px"></th></tr>
       </thead>
       <tbody>
-        ${cartData.map((c, i) => `
+        ${cartData.map((c, i) => {
+          const isFrac = isFractionalUnit(c.unit, c.name);
+          return `
           <tr>
             <td>
               <b style="color:var(--text-main)">${esc(c.name)}</b><br>
-              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)}</span>
+              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)} / ${esc(c.unit || 'PCS')}</span>
             </td>
             <td style="text-align:center">
               <div class="qty-stepper">
                 <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
-                <span style="font-weight:700;min-width:24px;color:var(--text-main)">${c.qty}</span>
+                <span class="qty-val" title="Klik untuk ketik jumlah langsung" onclick="editCartQtyDirect(${i})">${c.qty}</span>
                 <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
               </div>
+              ${isFrac ? `
+                <div class="cart-frac-row" title="Pilih takaran cepat">
+                  <button type="button" class="frac-btn ${c.qty === 0.25 ? 'active' : ''}" onclick="setCartQty(${i}, 0.25)">¼</button>
+                  <button type="button" class="frac-btn ${c.qty === 0.5 ? 'active' : ''}" onclick="setCartQty(${i}, 0.5)">½</button>
+                  <button type="button" class="frac-btn ${c.qty === 0.75 ? 'active' : ''}" onclick="setCartQty(${i}, 0.75)">¾</button>
+                  <button type="button" class="frac-btn ${c.qty === 1 ? 'active' : ''}" onclick="setCartQty(${i}, 1)">1</button>
+                </div>
+              ` : ''}
             </td>
-            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(c.price * c.qty)}</b></td>
+            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(Math.round(c.price * c.qty))}</b></td>
             <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
           </tr>
-        `).join('')}
+          `;
+        }).join('')}
       </tbody>
     </table>
   `;
 
-  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
+  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
   document.getElementById('totalView').textContent = rupiah(total);
   renderChange();
 }
@@ -1962,7 +2077,7 @@ function removeCart(i) {
 }
 
 function renderChange() {
-  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
+  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
   const cash = Number(document.getElementById('cashReceived').value || 0);
   document.getElementById('changeView').textContent = rupiah(Math.max(0, cash - total));
   document.getElementById('cashBox').style.display = document.getElementById('paymentSelect').value === 'Tunai' ? 'block' : 'none';
@@ -1970,7 +2085,7 @@ function renderChange() {
 document.getElementById('paymentSelect').addEventListener('change', renderChange);
 
 function setCashExact() {
-  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
+  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
   document.getElementById('cashReceived').value = total;
   renderChange();
 }
@@ -1992,8 +2107,8 @@ async function checkout() {
     }
   }
 
-  const amount = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
-  const profit = cartData.reduce((s, c) => s + (c.price - (c.cost || 0)) * c.qty, 0);
+  const amount = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
+  const profit = Math.round(cartData.reduce((s, c) => s + (c.price - (c.cost || 0)) * c.qty, 0));
   const isTunai = document.getElementById('paymentSelect').value === 'Tunai';
   const cash = Number(document.getElementById('cashReceived').value || 0);
 
@@ -2283,7 +2398,7 @@ function renderUserList() {
     <div class="table-responsive">
       <table>
         <thead>
-          <tr><th>User ID</th><th>Nama</th><th>Peran</th><th>Status</th><th style="width:160px;text-align:center">Aksi</th></tr>
+          <tr><th>User ID</th><th>Nama</th><th>Peran</th><th style="width:90px;text-align:center">Aksi</th></tr>
         </thead>
         <tbody>
           ${usersData.map((u, i) => `
@@ -2291,17 +2406,9 @@ function renderUserList() {
               <td><b>${esc(u.id)}</b></td>
               <td>${esc(u.name || u.nama)}</td>
               <td>${esc(u.role)}</td>
-              <td>
-                <span class="badge-tag ${u.aktif !== false ? 'badge-green' : 'badge-red'}">
-                  ${u.aktif !== false ? 'Aktif' : 'Nonaktif'}
-                </span>
-              </td>
               <td style="text-align:center">
-                ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--on-surface-variant)">(Akun Anda)</span>' : `
-                  <button class="${u.aktif !== false ? 'btn-danger' : 'btn-success'}" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
-                    ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
-                  </button>
-                  <button class="btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteUser(${i})">
+                ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--text-muted)">(Akun Anda)</span>' : `
+                  <button class="btn-danger" style="padding:4px 10px;font-size:11px" onclick="deleteUser(${i})">
                     Hapus
                   </button>
                 `}
@@ -2344,26 +2451,11 @@ function addUser() {
   }
 }
 
-function toggleUser(i) {
-  if (!usersData[i]) return;
-  usersData[i].aktif = usersData[i].aktif === false ? true : false;
-  saveLocal();
-  renderUserList();
-  if (isNetworkOnline()) {
-    cloudCall({
-      action: 'saveData',
-      token: getToken() || 'offline_direct',
-      products: productData,
-      sales: salesData,
-      users: usersData
-    });
-  }
-}
-
 function deleteUser(i) {
   const u = usersData[i];
   if (!u) return;
   if (u.id === 'admin') return alert('Akun admin utama tidak boleh dihapus.');
+  if (u.id === (currentUser ? currentUser.id : '')) return alert('Tidak dapat menghapus akun Anda sendiri.');
   if (!confirm('Hapus akun kasir "' + (u.name || u.id) + '"?')) return;
   usersData.splice(i, 1);
   saveLocal();
@@ -2405,8 +2497,17 @@ async function saveWebhookUrl() {
       }
     } else {
       const err = (res && res.error) || '';
-      if (err.includes('fetch')) {
-        alert('Alamat tersimpan, namun belum dapat tersambung (Failed to fetch):\n\nPenyebab: Pada deployment Google Apps Script, opsi akses masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik menu "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan" (Deploy), lalu klik lagi tombol Simpan & Tes Koneksi.');
+      if (err.includes('bukan JSON') || err.includes('JSON') || err.includes('fetch')) {
+        alert('Alamat tersimpan, namun belum dapat tersambung:\n\n' +
+              'PENYEBAB UTAMA:\n' +
+              'Izin deployment di Google Apps Script belum disetel ke "Siapa saja (Anyone)", sehingga Google mengembalikan halaman login akun Google dan bukan JSON.\n\n' +
+              'CARA MUDAH MEMPERBAIKI (1 Menit):\n' +
+              '1. Buka tab Google Apps Script Anda di browser.\n' +
+              '2. Klik tombol biru "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n' +
+              '3. Klik ikon Pensil (Edit) di deployment aktif Anda.\n' +
+              '4. Pada baris "Siapa yang memiliki akses", ubah menjadi: "Siapa saja" (Anyone).\n' +
+              '5. Klik tombol "Terapkan" (Deploy).\n' +
+              '6. Kembali ke sini lalu klik lagi "SIMPAN & TES KONEKSI".');
       } else {
         alert('Alamat tersimpan, namun belum dapat tersambung:\n' + (err || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
       }
@@ -2670,7 +2771,7 @@ function formatReceiptESC(trx) {
   trx.items.forEach(it => {
     out.push(it.name);
     const qtyStr = it.qty + ' ' + (it.unit || 'PCS') + ' x ' + rupiah(it.price);
-    const subStr = rupiah(it.price * it.qty);
+    const subStr = rupiah(Math.round(it.price * it.qty));
     out.push(twoCol('  ' + qtyStr, subStr));
   });
 

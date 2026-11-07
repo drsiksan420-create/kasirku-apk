@@ -219,7 +219,7 @@ function saveSalesToSheet_(ss, salesList) {
     
     let itemsText = '-';
     if (s.items && Array.isArray(s.items)) {
-      itemsText = s.items.map(it => (it.qty || 1) + 'x ' + (it.name || 'Barang')).join(', ');
+      itemsText = s.items.map(it => (it.qty != null ? it.qty : 1) + (it.unit ? (' ' + it.unit) : 'x') + ' ' + (it.name || 'Barang')).join(', ');
     }
 
     rowsToAppend.push([
