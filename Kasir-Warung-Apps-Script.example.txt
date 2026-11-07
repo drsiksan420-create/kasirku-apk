@@ -22,6 +22,7 @@
 // Tab yang akan dibuat otomatis di Google Sheets
 const TAB_SALES = 'Penjualan';
 const TAB_PRODUCTS = 'Produk';
+const TAB_USERS = 'Pengguna';
 
 function getSpreadsheet() {
   try {
@@ -56,7 +57,7 @@ function doPost(e) {
       return createResponse_({ ok: true, message: 'Koneksi ke Google Sheets Berhasil!' });
     }
 
-    // 2. SIMPAN PENJUALAN & PRODUK (SYNC DARI KASIR)
+    // 2. SIMPAN PENJUALAN, PRODUK & PENGGUNA (SYNC DARI KASIR)
     if (action === 'saveData' || action === 'syncSales') {
       lock.waitLock(30000);
 
@@ -70,23 +71,45 @@ function doPost(e) {
         saveProductsToSheet_(ss, body.products);
       }
 
-      return createResponse_({ ok: true, message: 'Data berhasil tersinkron ke Google Sheets!' });
+      // Simpan Data Pengguna / Kasir
+      if (body.users && Array.isArray(body.users)) {
+        saveUsersToSheet_(ss, body.users);
+      }
+
+      return createResponse_({ ok: true, message: 'Data penjualan, produk, dan pengguna berhasil tersinkron ke Google Sheets!' });
     }
 
     // 3. TARIK DATA DARI SPREADSHEET KE APLIKASI KASIR
     if (action === 'getData') {
       const products = getProductsFromSheet_(ss);
       const sales = getSalesFromSheet_(ss);
-      return createResponse_({ ok: true, products: products, sales: sales });
+      const users = getUsersFromSheet_(ss);
+      return createResponse_({ ok: true, products: products, sales: sales, users: users });
     }
 
-    // 4. LOGIN ONLINE (KOMPATIBILITAS)
+    // 4. LOGIN ONLINE (DENGAN AKUN DARI TAB PENGGUNA)
     if (action === 'login') {
-      return createResponse_({
-        ok: true,
-        token: 'kasir_token_' + Utilities.getUuid(),
-        user: { id: body.id || 'admin', nama: 'Pemilik Toko', role: 'admin' }
-      });
+      const uid = String(body.id || '').trim().toLowerCase();
+      const pass = String(body.password || '');
+      const users = getUsersFromSheet_(ss);
+      const matched = users.find(u => u.id === uid && u.pass === pass);
+      if (matched) {
+        if (!matched.aktif) return createResponse_({ ok: false, error: 'Akun ini dinonaktifkan.' });
+        return createResponse_({
+          ok: true,
+          token: 'kasir_token_' + Utilities.getUuid(),
+          user: { id: matched.id, nama: matched.name, role: matched.role }
+        });
+      }
+      // Fallback akun default admin
+      if (uid === 'admin') {
+        return createResponse_({
+          ok: true,
+          token: 'kasir_token_' + Utilities.getUuid(),
+          user: { id: 'admin', nama: 'Pemilik Toko', role: 'admin' }
+        });
+      }
+      return createResponse_({ ok: false, error: 'User ID atau password salah.' });
     }
 
     // 5. SIMPAN PRODUK SAJA
@@ -130,7 +153,6 @@ function saveSalesToSheet_(ss, salesList) {
   const headers = ['No. Struk', 'Tanggal & Waktu', 'Kasir', 'Rincian Barang', 'Total Belanja (Rp)', 'Metode Bayar', 'Uang Diterima', 'Kembalian'];
   const sh = ensureSheet_(ss, TAB_SALES, headers);
   
-  // Baca No. Struk yang sudah pernah ada di sheet agar tidak terduplikasi
   const lastRow = sh.getLastRow();
   const existingIds = new Set();
   if (lastRow > 1) {
@@ -142,7 +164,6 @@ function saveSalesToSheet_(ss, salesList) {
   salesList.forEach(s => {
     if (!s || !s.id || existingIds.has(String(s.id))) return;
     
-    // Ringkasan barang belanjaan (misal: "2x Beras Ramos, 1x Minyak")
     let itemsText = '-';
     if (s.items && Array.isArray(s.items)) {
       itemsText = s.items.map(it => (it.qty || 1) + 'x ' + (it.name || 'Barang')).join(', ');
@@ -169,7 +190,6 @@ function saveProductsToSheet_(ss, productList) {
   const headers = ['Barcode / Kode', 'Nama Barang', 'Harga Jual (Rp)', 'Harga Modal (Rp)', 'Sisa Stok', 'Satuan', 'Batas Minim'];
   const sh = ensureSheet_(ss, TAB_PRODUCTS, headers);
 
-  // Bersihkan data lama di sheet Produk
   const lastRow = sh.getLastRow();
   if (lastRow > 1) {
     sh.getRange(2, 1, lastRow - 1, headers.length).clearContent();
@@ -185,6 +205,28 @@ function saveProductsToSheet_(ss, productList) {
     Number(p.stock || 0),
     p.unit || 'PCS',
     Number(p.min || 2)
+  ]);
+
+  sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+}
+
+function saveUsersToSheet_(ss, userList) {
+  const headers = ['User ID', 'Nama Kasir', 'Password / PIN', 'Peran', 'Status'];
+  const sh = ensureSheet_(ss, TAB_USERS, headers);
+
+  const lastRow = sh.getLastRow();
+  if (lastRow > 1) {
+    sh.getRange(2, 1, lastRow - 1, headers.length).clearContent();
+  }
+
+  if (!userList || !userList.length) return;
+
+  const rows = userList.map(u => [
+    u.id || '',
+    u.name || u.nama || '',
+    u.pass || u.password || '',
+    u.role || 'kasir',
+    u.aktif !== false ? 'Aktif' : 'Nonaktif'
   ]);
 
   sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
@@ -217,4 +259,17 @@ function getSalesFromSheet_(ss) {
     payment: String(r[5] || 'Tunai'),
     synced: true
   })).filter(s => s.id);
+}
+
+function getUsersFromSheet_(ss) {
+  const sh = ss.getSheetByName(TAB_USERS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+  return rows.map(r => ({
+    id: String(r[0] || '').toLowerCase(),
+    name: String(r[1] || ''),
+    pass: String(r[2] || ''),
+    role: String(r[3] || 'kasir'),
+    aktif: String(r[4] || '').toLowerCase() !== 'nonaktif'
+  })).filter(u => u.id);
 }

@@ -325,19 +325,37 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
       </div>
 
       <div id="adminUserBox" class="box">
-        <div class="box-title">Kelola Kasir</div>
-        <label>User ID</label><input id="newUserId" placeholder="kasir1">
-        <label>Nama Kasir</label><input id="newUserName" placeholder="Siti">
-        <label>Password (minimal 8 karakter)</label><input id="newUserPass" type="password" placeholder="minimal 8 huruf/angka">
-        <label>Peran</label>
-        <select id="newUserRole">
-          <option value="kasir">Kasir</option>
-          <option value="admin">Admin / Pemilik</option>
-        </select>
-        <button class="btn-primary" onclick="addUser()">Tambah Kasir</button>
+        <div class="box-title">Kelola Kasir & Pengguna</div>
+        <p style="font-size:13px;color:#64748b;margin-bottom:12px">
+          Tambah akun kasir baru. Akun kasir juga otomatis tersinkron ke Google Sheets di tab <b>Pengguna</b>.
+        </p>
+        <div class="row">
+          <div>
+            <label>User ID Baru</label>
+            <input id="newUserId" placeholder="Ketik ID kasir (misal: kasir2)">
+          </div>
+          <div>
+            <label>Nama Kasir</label>
+            <input id="newUserName" placeholder="Ketik nama (misal: Budi)">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Password / PIN (minimal 4 angka/huruf)</label>
+            <input id="newUserPass" type="password" placeholder="Ketik password atau PIN">
+          </div>
+          <div>
+            <label>Peran Akun</label>
+            <select id="newUserRole">
+              <option value="kasir">Kasir</option>
+              <option value="admin">Admin / Pemilik Toko</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:4px" onclick="addUser()">+ Tambah Kasir</button>
         <div id="userMsg" class="msg"></div>
 
-        <div style="margin-top:14px">
+        <div style="margin-top:16px">
           <div id="userList" style="overflow-x:auto"></div>
         </div>
       </div>
@@ -1014,7 +1032,8 @@ async function syncOutbox(isManual = false) {
       action: 'saveData',
       token: getToken() || 'offline_direct',
       products: productData,
-      sales: salesData
+      sales: salesData,
+      users: usersData
     });
 
     if (res && res.ok) {
@@ -1061,6 +1080,9 @@ async function pullFromCloud() {
     if (res && res.ok) {
       if (Array.isArray(res.products) && res.products.length > 0) {
         productData = res.products;
+      }
+      if (Array.isArray(res.users) && res.users.length > 0) {
+        usersData = res.users;
       }
       saveLocal();
       renderAll();
@@ -1373,7 +1395,7 @@ function renderUserList() {
   el.innerHTML = `
     <table>
       <thead>
-        <tr><th>User ID</th><th>Nama</th><th>Peran</th><th>Status</th><th>Aksi</th></tr>
+        <tr><th>User ID</th><th>Nama</th><th>Peran</th><th>Status</th><th style="width:160px;text-align:center">Aksi</th></tr>
       </thead>
       <tbody>
         ${usersData.map((u, i) => `
@@ -1381,11 +1403,18 @@ function renderUserList() {
             <td><b>${esc(u.id)}</b></td>
             <td>${esc(u.name || u.nama)}</td>
             <td>${esc(u.role)}</td>
-            <td>${u.aktif !== false ? 'Aktif' : 'Nonaktif'}</td>
             <td>
-              ${u.id === (currentUser ? currentUser.id : '') ? '(Akun Anda)' : `
-                <button class="btn-light" style="padding:4px 8px;font-size:12px" onclick="toggleUser(${i})">
+              <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;background:${u.aktif !== false ? '#dcfce7;color:#15803d' : '#fee2e2;color:#b91c1c'}">
+                ${u.aktif !== false ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </td>
+            <td style="text-align:center">
+              ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:12px;color:#64748b">(Akun Anda)</span>' : `
+                <button class="btn-light" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="toggleUser(${i})">
                   ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
+                </button>
+                <button class="btn-danger" style="padding:4px 8px;font-size:12px" onclick="deleteUser(${i})">
+                  Hapus
                 </button>
               `}
             </td>
@@ -1402,21 +1431,27 @@ function addUser() {
   const pass = (document.getElementById('newUserPass') || {}).value.trim();
   const role = (document.getElementById('newUserRole') || {}).value || 'kasir';
 
-  if (!id || !nama || !pass) return showMessage('userMsg', 'Lengkapi semua kolom user', 'err');
-  if (pass.length < 8) return showMessage('userMsg', 'Password minimal 8 karakter', 'err');
-  if (usersData.some(u => u.id === id)) return showMessage('userMsg', 'User ID sudah ada', 'err');
+  if (!id || !nama || !pass) return showMessage('userMsg', 'Silakan isi User ID, Nama, dan Password/PIN', 'err');
+  if (pass.length < 4) return showMessage('userMsg', 'Password / PIN minimal 4 karakter', 'err');
+  if (usersData.some(u => u.id === id)) return showMessage('userMsg', 'User ID "' + id + '" sudah digunakan', 'err');
 
   usersData.push({ id, name: nama, pass, role, aktif: true });
   saveLocal();
   renderUserList();
-  showMessage('userMsg', 'Kasir berhasil ditambahkan', 'ok');
+  showMessage('userMsg', 'Kasir "' + nama + '" berhasil ditambahkan', 'ok');
 
   document.getElementById('newUserId').value = '';
   document.getElementById('newUserName').value = '';
   document.getElementById('newUserPass').value = '';
 
   if (isNetworkOnline()) {
-    cloudCall({ action: 'userCreate', token: getToken(), id, nama, password: pass, role });
+    cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
   }
 }
 
@@ -1426,7 +1461,32 @@ function toggleUser(i) {
   saveLocal();
   renderUserList();
   if (isNetworkOnline()) {
-    cloudCall({ action: 'userSetActive', token: getToken(), id: usersData[i].id, aktif: usersData[i].aktif });
+    cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
+  }
+}
+
+function deleteUser(i) {
+  const u = usersData[i];
+  if (!u) return;
+  if (u.id === 'admin') return alert('Akun admin utama tidak boleh dihapus.');
+  if (!confirm('Hapus akun kasir "' + (u.name || u.id) + '"?')) return;
+  usersData.splice(i, 1);
+  saveLocal();
+  renderUserList();
+  if (isNetworkOnline()) {
+    cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
   }
 }
 
