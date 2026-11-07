@@ -656,21 +656,6 @@ td {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
 }
-.qty-chip {
-  padding: 1px 5px;
-  font-size: 11px;
-  font-weight: 700;
-  border-radius: 4px;
-  border: 1px solid #16a34a;
-  background: #ffffff;
-  color: #16a34a;
-  cursor: pointer;
-  line-height: 1.2;
-}
-.qty-chip.active, .qty-chip:hover {
-  background: #16a34a;
-  color: #ffffff;
-}
 .cart-del-btn {
   width: 24px;
   height: 24px;
@@ -2201,12 +2186,6 @@ function renderCart() {
             </td>
             <td style="text-align:center">
               <input type="number" step="any" min="0" class="cart-qty-input" value="${c.qty}" onfocus="this.select()" oninput="updateCartQtyDirect(${i}, this.value)" onchange="finishCartQty(${i}, this.value)">
-              <div style="display:flex;gap:3px;margin-top:3px;justify-content:center">
-                <button type="button" class="qty-chip ${Number(c.qty) === 0.25 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.25)">¼</button>
-                <button type="button" class="qty-chip ${Number(c.qty) === 0.5 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.5)">½</button>
-                <button type="button" class="qty-chip ${Number(c.qty) === 0.75 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.75)">¾</button>
-                <button type="button" class="qty-chip ${Number(c.qty) === 1 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 1)">1</button>
-              </div>
             </td>
             <td style="text-align:right" class="price-cell">
               <b id="subtotal-${i}" style="color:var(--primary);font-size:14px">Rp ${rupiah(Math.round(c.price * c.qty))}</b>
