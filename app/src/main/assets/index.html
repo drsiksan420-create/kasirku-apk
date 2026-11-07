@@ -342,6 +342,9 @@ button:active {
     max-height: 500px;
     overflow-y: auto;
     padding-right: 6px;
+    align-content: start;
+    align-items: start;
+    grid-auto-rows: min-content;
   }
 }
 
@@ -363,15 +366,16 @@ button:active {
   border-radius: 4px;
 }
 .cat-chip {
-  padding: 6px 14px;
-  border-radius: 20px;
+  padding: 6px 12px;
+  border-radius: 4px;
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  border: 1px solid #86efac;
+  border: 1px solid var(--border-color);
   background: #ffffff;
-  color: #166534;
+  color: var(--text-main);
   user-select: none;
   display: inline-flex;
   align-items: center;
@@ -381,18 +385,20 @@ button:active {
 .cat-chip:hover {
   background: #f0fdf4;
   border-color: #16a34a;
+  color: #16a34a;
 }
 .cat-chip.active {
-  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  background: #16a34a !important;
   color: #ffffff !important;
-  border: 1px solid #166534 !important;
-  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+  border: 1px solid #15803d !important;
+  box-shadow: 0 1px 3px rgba(22, 163, 74, 0.25);
 }
 .cat-chip .chip-count {
   font-size: 11px;
-  background: rgba(0,0,0,0.06);
-  padding: 1px 6px;
-  border-radius: 10px;
+  background: #f1f5f9;
+  color: var(--text-muted);
+  padding: 1px 5px;
+  border-radius: 3px;
   font-weight: 800;
 }
 .cat-chip.active .chip-count {
@@ -404,6 +410,9 @@ button:active {
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-auto-rows: min-content;
+  align-content: start;
+  align-items: start;
   gap: 10px;
   max-height: 500px;
   overflow-y: auto;
@@ -424,15 +433,17 @@ button:active {
 .product-card {
   background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px 10px;
+  border-radius: 4px;
+  padding: 10px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 94px;
+  justify-content: flex-start;
+  min-height: 82px;
+  max-height: 96px;
+  box-sizing: border-box;
   user-select: none;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.03);
   transition: all .1s ease;
 }
 .product-card:hover {
@@ -446,21 +457,26 @@ button:active {
 }
 .product-card .p-name {
   font-weight: 700;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-main);
   line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .product-card .p-price {
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--primary);
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .product-card .p-stock {
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 3px;
 }
+
 .product-card .p-stock.low {
   color: #dc2626;
   font-weight: 700;
@@ -1604,12 +1620,12 @@ function renderDashboard() {
 // ====================================================================
 const CATEGORY_MAP = {
   'SEMUA': [],
-  'ROKOK': ['rokok', 'surya', 'sampoerna', 'marlboro', 'malboro', 'djarum', 'tenor', 'mild', 'filter', 'gudang garam', 'esse', 'magnum', 'clas', 'camel', 'la ', 'diplomat', 'dunhill', 'kretek'],
+  'ROKOK': ['rokok', 'surya', 'sampoerna', 'marlboro', 'malboro', 'djarum', 'tenor', 'mild', 'filter', 'gudang garam', 'esse', 'magnum', 'clas', 'camel', 'la bold', 'la lights', 'la', 'diplomat', 'dunhill', 'kretek'],
   'MIE': ['mie', 'indomie', 'sedap', 'sedaap', 'sarimi', 'pop mie', 'bihun', 'supermi', 'lemonilo', 'sukses', 'samyang', 'spageti'],
   'ROTI': ['roti', 'aoka', 'sari roti', 'biskuit', 'wafer', 'roma', 'nabati', 'gery', 'khong guan', 'oreo', 'tango', 'slai olai', 'monde', 'regal', 'pie', 'cake'],
-  'MINUMAN': ['kopi', 'teh', 'aqua', 'le minerale', 'minerale', 'susu', 'larutan', 'floridina', 'pocari', 'cleo', 'marimas', 'nutrisari', 'jasjus', 'torabika', 'kapas', 'good day', 'kapal api', 'luwak', 'cincau', 'fanta', 'sprite', 'coca cola', 'bear brand', 'mizone', 'ultra milk', 'indomilk', 'frisian flag', 'teh pucuk', 'teh botol', 'ale-ale', 'okky', 'cappuccino', 'jus', 'pop ice'],
+  'MINUMAN': ['kopi', 'teh', 'aqua', 'le minerale', 'minerale', 'susu', 'larutan', 'floridina', 'pocari', 'cleo', 'marimas', 'nutrisari', 'jasjus', 'torabika', 'good day', 'kapal api', 'luwak', 'cincau', 'fanta', 'sprite', 'coca cola', 'cola', 'bear brand', 'mizone', 'ultra milk', 'indomilk', 'frisian flag', 'teh pucuk', 'teh botol', 'ale-ale', 'okky', 'cappuccino', 'jus', 'pop ice', 'air mineral'],
   'SEMBAKO': ['beras', 'minyak', 'gula', 'telur', 'terigu', 'garam', 'tepung', 'bumbu', 'kecap', 'saos', 'royco', 'masako', 'sasa', 'mentega', 'blue band', 'segitiga', 'sania', 'filma', 'bimoli', 'tropical', 'sunco'],
-  'SNACK': ['snack', 'chiki', 'kerupuk', 'krupuk', 'taro', 'chitato', 'kacang', 'lays', 'cheetos', 'qtela', 'potabee', 'sukro', 'choki', 'beng-beng', 'silverqueen', 'kitkat', 'gery', 'astor', 'chocolatos', 'piattos'],
+  'SNACK': ['snack', 'chiki', 'kerupuk', 'krupuk', 'taro', 'chitato', 'kacang', 'lays', 'cheetos', 'qtela', 'potabee', 'sukro', 'choki', 'beng-beng', 'silverqueen', 'kitkat', 'astor', 'chocolatos', 'piattos'],
   'SABUN': ['sabun', 'sampo', 'shampoo', 'odol', 'rinso', 'daia', 'sunlight', 'mama lemon', 'soklin', 'pepsodent', 'ciptadent', 'lifebuoy', 'lux', 'dettol', 'downy', 'molto', 'shinzui', 'nuvo', 'biore', 'clear', 'pantene', 'sunsilk', 'sikat gigi']
 };
 
@@ -1622,30 +1638,50 @@ function setCategoryFilter(cat) {
 }
 
 function matchCategory(p, cat) {
-  if (cat === 'SEMUA') return true;
+  if (!cat || cat === 'SEMUA') return true;
   const keywords = CATEGORY_MAP[cat] || [];
   const name = String(p.name || '').toLowerCase();
   const code = String(p.code || '').toLowerCase();
   const pCat = String(p.category || '').toLowerCase();
 
+  // 1. Kategori tersimpan di data barang
   if (pCat && (pCat === cat.toLowerCase() || pCat.includes(cat.toLowerCase()))) return true;
-  if (name.includes(cat.toLowerCase())) return true;
-  return keywords.some(k => name.includes(k) || code.includes(k));
+
+  // 2. Pencocokan kata nama kategori itu sendiri (contoh 'rokok', 'mie', 'roti')
+  const catRegex = new RegExp('\\b' + cat.toLowerCase() + '\\b', 'i');
+  if (catRegex.test(name)) return true;
+
+  // 3. Pencocokan kata kunci (word boundary untuk kata pendek <= 4 huruf agar tidak salah cocok substring)
+  return keywords.some(k => {
+    const kw = k.toLowerCase().trim();
+    if (!kw) return false;
+    if (code && code.includes(kw)) return true;
+
+    // Untuk kata pendek (<= 4 huruf, misal: 'la', 'mie', 'teh', 'lux', 'pie', 'esse', 'clas', 'daia')
+    // Gunakan word boundary \b agar tidak salah mencocokkan kata lain (seperti 'la' di dalam 'gula')
+    if (kw.length <= 4) {
+      const escaped = kw.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&');
+      const reg = new RegExp('\\b' + escaped + '\\b', 'i');
+      return reg.test(name);
+    }
+    return name.includes(kw);
+  });
 }
 
 function renderCategoryChips() {
   const wrap = document.getElementById('categoryChipsWrap');
   if (!wrap) return;
 
+  // Teks bersih tanpa emoji / icon sesuai permintaan
   const categories = [
-    { id: 'SEMUA', label: 'Semua' },
-    { id: 'ROKOK', label: '🚬 Rokok' },
-    { id: 'MIE', label: '🍜 Mie' },
-    { id: 'ROTI', label: '🍞 Roti' },
-    { id: 'MINUMAN', label: '🥤 Minuman' },
-    { id: 'SEMBAKO', label: '🌾 Sembako' },
-    { id: 'SNACK', label: '🍿 Snack' },
-    { id: 'SABUN', label: '🧼 Sabun' }
+    { id: 'SEMUA', label: 'SEMUA' },
+    { id: 'ROKOK', label: 'ROKOK' },
+    { id: 'MIE', label: 'MIE' },
+    { id: 'ROTI', label: 'ROTI' },
+    { id: 'MINUMAN', label: 'MINUMAN' },
+    { id: 'SEMBAKO', label: 'SEMBAKO' },
+    { id: 'SNACK', label: 'SNACK' },
+    { id: 'SABUN', label: 'SABUN' }
   ];
 
   wrap.innerHTML = categories.map(c => {
@@ -1674,7 +1710,7 @@ function renderQuickGrid() {
     el.innerHTML = `
       <div style="grid-column:1/-1;padding:28px 14px;text-align:center;color:var(--text-muted)">
         <p style="font-size:14px;font-weight:700">Barang tidak ditemukan di kategori ini</p>
-        <p style="font-size:12px;margin-top:4px">Coba klik kategori <b>Semua</b> atau ketik nama lain di kolom pencarian.</p>
+        <p style="font-size:12px;margin-top:4px">Coba klik kategori <b>SEMUA</b> atau ketik nama lain di kolom pencarian.</p>
       </div>
     `;
     return;
@@ -1685,10 +1721,8 @@ function renderQuickGrid() {
     const isLow = Number(p.stock) <= Number(p.min || 2);
     return `
       <div class="product-card" onclick="quickAddCart(${origIdx})">
-        <div>
-          <div class="p-name">${esc(p.name)}</div>
-          <div class="p-price">Rp ${rupiah(p.price)}</div>
-        </div>
+        <div class="p-name">${esc(p.name)}</div>
+        <div class="p-price">Rp ${rupiah(p.price)}</div>
         <div class="p-stock ${isLow ? 'low' : ''}">Stok: ${qtyText(p.stock, p.unit)}</div>
       </div>
     `;
