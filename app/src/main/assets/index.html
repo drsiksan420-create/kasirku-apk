@@ -638,23 +638,38 @@ td {
 .cart-table tr:nth-child(odd) { background: #f8fafc; }
 
 .cart-qty-input {
-  width: 62px;
-  height: 32px;
+  width: 70px;
+  height: 34px;
   padding: 4px 6px;
   font-size: 14px;
   font-weight: 700;
   text-align: center;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
+  border: 1.5px solid #93c5fd;
+  border-radius: 8px;
   background: #ffffff;
   color: var(--text-main);
   box-sizing: border-box;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: all 0.15s ease;
 }
 .cart-qty-input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(136, 217, 130, 0.25);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+.qty-chip {
+  padding: 1px 5px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1px solid #16a34a;
+  background: #ffffff;
+  color: #16a34a;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.qty-chip.active, .qty-chip:hover {
+  background: #16a34a;
+  color: #ffffff;
 }
 .cart-del-btn {
   width: 24px;
@@ -675,78 +690,6 @@ td {
 }
 .cart-del-btn:hover {
   background: #b91c1c !important;
-}
-
-.qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
-.qty-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  font-weight: bold;
-  font-size: 14px;
-  padding: 0;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.qty-btn.minus {
-  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
-  color: #ffffff !important;
-  border: 1px solid #991b1b !important;
-}
-.qty-btn.plus {
-  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
-  color: #ffffff !important;
-  border: 1px solid #166534 !important;
-}
-
-.qty-val {
-  font-weight: 800;
-  min-width: 26px;
-  text-align: center;
-  color: var(--text-main);
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 4px;
-  border: 1px dashed #cbd5e1;
-  transition: all 0.15s ease;
-  font-size: 13px;
-  user-select: none;
-}
-.qty-val:hover {
-  background: #f1f5f9;
-  border-color: var(--primary);
-}
-
-.cart-frac-row {
-  display: flex;
-  gap: 3px;
-  justify-content: center;
-  margin-top: 4px;
-}
-.frac-btn {
-  background: #ffffff !important;
-  color: #166534 !important;
-  border: 1px solid #86efac !important;
-  border-radius: 3px !important;
-  padding: 1px 4px !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
-  cursor: pointer;
-  min-width: 22px;
-  box-shadow: none !important;
-  transition: all 0.1s ease;
-}
-.frac-btn:hover {
-  background: #dcfce7 !important;
-  border-color: #16a34a !important;
-}
-.frac-btn.active {
-  background: #16a34a !important;
-  color: #ffffff !important;
-  border-color: #15803d !important;
 }
 
 
@@ -1563,9 +1506,8 @@ td {
   <div class="modal" style="background:#f8fafc;max-width:370px;padding:16px 14px;border:1px solid #cbd5e1;max-height:92vh;overflow-y:auto">
     <div id="printArea"></div>
     <div class="receipt-btn-row no-print" style="display:flex;gap:8px;margin-top:14px">
-      <button type="button" class="btn-receipt-print" onclick="printReceiptDirect()">PRINT</button>
-      <button type="button" class="btn-receipt-share" onclick="shareReceipt()">SIMPAN / SHARE</button>
-      <button type="button" class="btn-danger" style="flex:0 0 42px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center" title="Tutup" onclick="closeReceipt()">&times;</button>
+      <button type="button" class="btn-receipt-print" style="flex:1" onclick="printReceiptDirect()">PRINT</button>
+      <button type="button" class="btn-danger" style="flex:0 0 44px;padding:0;font-size:20px;display:flex;align-items:center;justify-content:center" title="Tutup" onclick="closeReceipt()">&times;</button>
     </div>
   </div>
 </div>
@@ -2195,48 +2137,32 @@ function addToCart(idx, qty = 1) {
   renderCart();
 }
 
-function setCartQty(i, qty) {
+function updateCartQtyDirect(i, val) {
   if (!cartData[i]) return;
-  const val = Number(parseFloat(qty).toFixed(2));
-  if (val <= 0) {
-    removeCart(i);
-  } else {
-    cartData[i].qty = val;
-    renderCart();
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (!isNaN(num) && num > 0) {
+    cartData[i].qty = Number(num.toFixed(2));
+    const subtotalEl = document.getElementById('subtotal-' + i);
+    if (subtotalEl) {
+      subtotalEl.textContent = 'Rp ' + rupiah(Math.round(cartData[i].price * cartData[i].qty));
+    }
+    const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
+    document.getElementById('totalView').textContent = rupiah(total);
+    renderChange();
   }
 }
 
-function changeCartQty(i, delta) {
+function finishCartQty(i, val) {
   if (!cartData[i]) return;
-  const cur = Number(cartData[i].qty);
-  let newQty;
-  if (delta > 0) {
-    if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
-    else newQty = Number((cur + 1).toFixed(2));
-  } else {
-    if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
-    else if (cur <= 0.25) newQty = 0;
-    else newQty = Number((cur - 1).toFixed(2));
-  }
-  if (newQty <= 0) {
-    removeCart(i);
-  } else {
-    cartData[i].qty = newQty;
-    renderCart();
-  }
-}
-
-function editCartQtyDirect(i) {
-  const item = cartData[i];
-  if (!item) return;
-  const res = prompt(`Ubah jumlah "${item.name}":\nKetik angka jumlah (misal: 0.25, 0.5, 1, 2, dll):`, item.qty);
-  if (res === null) return;
-  const num = parseFloat(res.replace(',', '.').trim());
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
   if (isNaN(num) || num <= 0) {
-    alert('Masukkan angka jumlah yang valid.');
-    return;
+    removeCart(i);
+  } else {
+    cartData[i].qty = Number(num.toFixed(2));
+    renderCart();
   }
-  setCartQty(i, num);
 }
 
 function clearCart() {
@@ -2259,7 +2185,12 @@ function renderCart() {
   el.innerHTML = `
     <table class="cart-table">
       <thead>
-        <tr><th>Barang</th><th style="width:115px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
+        <tr>
+          <th>Barang</th>
+          <th style="width:80px;text-align:center">Qty</th>
+          <th style="text-align:right">Subtotal</th>
+          <th style="width:30px;text-align:center"></th>
+        </tr>
       </thead>
       <tbody>
         ${cartData.map((c, i) => `
@@ -2269,20 +2200,20 @@ function renderCart() {
               <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)} / ${esc(c.unit || 'PCS')}</span>
             </td>
             <td style="text-align:center">
-              <div class="qty-stepper">
-                <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
-                <span class="qty-val" title="Klik untuk ketik jumlah langsung" onclick="editCartQtyDirect(${i})">${c.qty}</span>
-                <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
-              </div>
-              <div class="cart-frac-row" title="Pilih takaran cepat">
-                <button type="button" class="frac-btn ${c.qty === 0.25 ? 'active' : ''}" onclick="setCartQty(${i}, 0.25)">¼</button>
-                <button type="button" class="frac-btn ${c.qty === 0.5 ? 'active' : ''}" onclick="setCartQty(${i}, 0.5)">½</button>
-                <button type="button" class="frac-btn ${c.qty === 0.75 ? 'active' : ''}" onclick="setCartQty(${i}, 0.75)">¾</button>
-                <button type="button" class="frac-btn ${c.qty === 1 ? 'active' : ''}" onclick="setCartQty(${i}, 1)">1</button>
+              <input type="number" step="any" min="0" class="cart-qty-input" value="${c.qty}" onfocus="this.select()" oninput="updateCartQtyDirect(${i}, this.value)" onchange="finishCartQty(${i}, this.value)">
+              <div style="display:flex;gap:3px;margin-top:3px;justify-content:center">
+                <button type="button" class="qty-chip ${Number(c.qty) === 0.25 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.25)">¼</button>
+                <button type="button" class="qty-chip ${Number(c.qty) === 0.5 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.5)">½</button>
+                <button type="button" class="qty-chip ${Number(c.qty) === 0.75 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 0.75)">¾</button>
+                <button type="button" class="qty-chip ${Number(c.qty) === 1 ? 'active' : ''}" onclick="setCartQtyDirect(${i}, 1)">1</button>
               </div>
             </td>
-            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(Math.round(c.price * c.qty))}</b></td>
-            <td><button class="cart-del-btn" title="Hapus item" onclick="removeCart(${i})">&times;</button></td>
+            <td style="text-align:right" class="price-cell">
+              <b id="subtotal-${i}" style="color:var(--primary);font-size:14px">Rp ${rupiah(Math.round(c.price * c.qty))}</b>
+            </td>
+            <td style="text-align:center">
+              <button class="cart-del-btn" title="Hapus item" onclick="removeCart(${i})">&times;</button>
+            </td>
           </tr>
         `).join('')}
       </tbody>
@@ -2293,6 +2224,13 @@ function renderCart() {
   document.getElementById('totalView').textContent = rupiah(total);
   renderChange();
 }
+
+function setCartQtyDirect(i, val) {
+  if (!cartData[i]) return;
+  cartData[i].qty = Number(val);
+  renderCart();
+}
+
 
 function removeCart(i) {
   cartData.splice(i, 1);
@@ -2374,20 +2312,14 @@ async function checkout() {
   renderQuickGrid();
   updateSyncBadge();
 
-  // Tampilkan & Cetak Struk
+  // Tampilkan & Cetak Struk Otomatis
   lastReceipt = trx;
-  const isAutoPrint = (localStorage.getItem('kasir_auto_print_v1') === '1');
-  if (isAutoPrint && window.AndroidPrinter && typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() === 'true') {
-    printReceiptDirectFor(trx);
-    closeReceipt();
-  } else {
-    showReceipt(trx);
-    if (isAutoPrint && window.AndroidPrinter) {
-      setTimeout(() => {
-        printReceiptDirectFor(trx);
-        closeReceipt();
-      }, 350);
-    }
+  showReceipt(trx);
+  if (window.AndroidPrinter) {
+    try { printReceiptDirectFor(trx); } catch (e) {}
+    setTimeout(() => {
+      closeReceipt();
+    }, 400);
   }
 
   triggerAutoSync();
@@ -3176,10 +3108,10 @@ function printReceipt() { window.print(); }
 
 function printReceiptDirect() {
   if (!lastReceipt) return alert('Tidak ada transaksi.');
-  if (window.AndroidPrinter && typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() === 'true') {
+  if (window.AndroidPrinter) {
     const ok = printReceiptDirectFor(lastReceipt);
     if (ok !== false) {
-      closeReceipt();
+      setTimeout(closeReceipt, 350);
     }
   } else {
     window.print();
@@ -3311,7 +3243,7 @@ function renderEditTrxModalView() {
         <thead>
           <tr style="border-bottom:1px solid #cbd5e1;color:#475569;text-align:left">
             <th style="padding:6px 4px">Barang</th>
-            <th style="padding:6px 4px;text-align:center;width:115px">Qty</th>
+            <th style="padding:6px 4px;text-align:center;width:85px">Qty</th>
             <th style="padding:6px 4px;text-align:right">Subtotal</th>
             <th style="padding:6px 4px;width:30px"></th>
           </tr>
@@ -3324,20 +3256,10 @@ function renderEditTrxModalView() {
                 <div style="font-size:11px;color:#64748b">Rp ${rupiah(it.price)} / ${esc(it.unit || 'PCS')}</div>
               </td>
               <td style="padding:6px 4px;text-align:center">
-                <div class="qty-stepper">
-                  <button type="button" class="qty-btn minus" onclick="changeEditTrxItemQty(${idx}, -1)">-</button>
-                  <span style="font-weight:700;min-width:24px;color:#0f172a">${it.qty}</span>
-                  <button type="button" class="qty-btn plus" onclick="changeEditTrxItemQty(${idx}, 1)">+</button>
-                </div>
-                <div class="cart-frac-row">
-                  <button type="button" class="frac-btn ${it.qty === 0.25 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.25)">¼</button>
-                  <button type="button" class="frac-btn ${it.qty === 0.5 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.5)">½</button>
-                  <button type="button" class="frac-btn ${it.qty === 0.75 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.75)">¾</button>
-                  <button type="button" class="frac-btn ${it.qty === 1 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 1)">1</button>
-                </div>
+                <input type="number" step="any" min="0" class="cart-qty-input" value="${it.qty}" onfocus="this.select()" oninput="updateEditTrxQtyDirect(${idx}, this.value)" onchange="finishEditTrxQty(${idx}, this.value)">
               </td>
               <td style="padding:6px 4px;text-align:right;font-weight:700;color:#15803d">
-                Rp ${rupiah(Math.round(it.price * it.qty))}
+                <span id="edit-subtotal-${idx}">Rp ${rupiah(Math.round(it.price * it.qty))}</span>
               </td>
               <td style="padding:6px 4px;text-align:center">
                 <button type="button" class="cart-del-btn" onclick="removeEditTrxItem(${idx})">&times;</button>
@@ -3364,30 +3286,33 @@ function renderEditTrxModalView() {
   renderEditTrxChange();
 }
 
-function changeEditTrxItemQty(idx, delta) {
+function updateEditTrxQtyDirect(idx, val) {
   if (!editTrxDraft || !editTrxDraft.items[idx]) return;
-  const cur = Number(editTrxDraft.items[idx].qty);
-  let newQty;
-  if (delta > 0) {
-    if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
-    else newQty = Number((cur + 1).toFixed(2));
-  } else {
-    if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
-    else if (cur <= 0.25) newQty = 0;
-    else newQty = Number((cur - 1).toFixed(2));
-  }
-  if (newQty <= 0) {
-    removeEditTrxItem(idx);
-  } else {
-    editTrxDraft.items[idx].qty = newQty;
-    renderEditTrxModalView();
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (!isNaN(num) && num > 0) {
+    editTrxDraft.items[idx].qty = Number(num.toFixed(2));
+    const subtotalEl = document.getElementById('edit-subtotal-' + idx);
+    if (subtotalEl) {
+      subtotalEl.textContent = 'Rp ' + rupiah(Math.round(editTrxDraft.items[idx].price * editTrxDraft.items[idx].qty));
+    }
+    const total = Math.round(editTrxDraft.items.reduce((s, it) => s + (it.price * it.qty), 0));
+    const totalEl = document.getElementById('editTrxTotalDisplay');
+    if (totalEl) totalEl.textContent = 'Rp ' + rupiah(total);
+    renderEditTrxChange();
   }
 }
 
-function setEditTrxItemQty(idx, val) {
+function finishEditTrxQty(idx, val) {
   if (!editTrxDraft || !editTrxDraft.items[idx]) return;
-  editTrxDraft.items[idx].qty = val;
-  renderEditTrxModalView();
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (isNaN(num) || num <= 0) {
+    removeEditTrxItem(idx);
+  } else {
+    editTrxDraft.items[idx].qty = Number(num.toFixed(2));
+    renderEditTrxModalView();
+  }
 }
 
 function removeEditTrxItem(idx) {
