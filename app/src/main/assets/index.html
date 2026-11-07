@@ -1029,7 +1029,11 @@ async function syncOutbox(isManual = false) {
       updateSyncBadge();
       const errMsg = (res && res.error) || 'Gagal tersambung ke Google Sheets';
       if (isManual) {
-        alert('Gagal kirim ke Google Sheets: ' + errMsg);
+        if (errMsg.includes('fetch')) {
+          alert('Gagal kirim ke Google Sheets (Failed to fetch):\n\nPenyebab: Akses Web App di Google Apps Script masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan", lalu coba klik Kirim lagi.');
+        } else {
+          alert('Gagal kirim ke Google Sheets: ' + errMsg);
+        }
       }
       return false;
     }
@@ -1339,7 +1343,12 @@ async function saveWebhookUrl() {
         }
       }
     } else {
-      alert('Alamat tersimpan, namun belum dapat tersambung:\n' + ((res && res.error) || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
+      const err = (res && res.error) || '';
+      if (err.includes('fetch')) {
+        alert('Alamat tersimpan, namun belum dapat tersambung (Failed to fetch):\n\nPenyebab: Pada deployment Google Apps Script, opsi akses masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik menu "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan" (Deploy), lalu klik lagi tombol Simpan & Tes Koneksi.');
+      } else {
+        alert('Alamat tersimpan, namun belum dapat tersambung:\n' + (err || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
+      }
     }
   } catch (err) {
     alert('Alamat tersimpan, namun pengujian koneksi gagal: ' + err.message);
