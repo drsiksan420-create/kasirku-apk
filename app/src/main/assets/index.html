@@ -637,6 +637,46 @@ td {
 .cart-table tr:nth-child(even) { background: #ffffff; }
 .cart-table tr:nth-child(odd) { background: #f8fafc; }
 
+.cart-qty-input {
+  width: 62px;
+  height: 32px;
+  padding: 4px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text-main);
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.cart-qty-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(136, 217, 130, 0.25);
+}
+.cart-del-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  border: none !important;
+  font-size: 15px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s ease;
+}
+.cart-del-btn:hover {
+  background: #b91c1c !important;
+}
+
 .qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .qty-btn {
   width: 26px;
@@ -661,52 +701,6 @@ td {
   border: 1px solid #166534 !important;
 }
 
-.qty-val {
-  font-weight: 700;
-  min-width: 28px;
-  text-align: center;
-  color: var(--text-main);
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 4px;
-  border: 1px dashed transparent;
-  transition: all 0.15s ease;
-  font-size: 13px;
-  user-select: none;
-}
-.qty-val:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-.cart-frac-row {
-  display: flex;
-  gap: 3px;
-  justify-content: center;
-  margin-top: 4px;
-}
-.frac-btn {
-  background: #ffffff !important;
-  color: #166534 !important;
-  border: 1px solid #86efac !important;
-  border-radius: 3px !important;
-  padding: 1px 4px !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
-  line-height: 1.2 !important;
-  cursor: pointer;
-  min-width: 22px;
-  transition: all 0.1s ease;
-}
-.frac-btn:hover {
-  background: #dcfce7 !important;
-  border-color: #16a34a !important;
-}
-.frac-btn.active {
-  background: #16a34a !important;
-  color: #ffffff !important;
-  border-color: #15803d !important;
-}
 
 /* Total Display */
 .total-box {
@@ -1933,16 +1927,8 @@ function quickAddCart(idx) {
   playBeep();
 }
 
-// Keranjang & Satuan Pecahan (KG, Liter, dll)
-function isFractionalUnit(unit, name = '') {
-  const u = String(unit || '').toUpperCase().trim();
-  if (u === 'KG' || u === 'LITER' || u === 'L' || u === 'LTR' || u === 'GRAM' || u === 'GR') return true;
-  const n = String(name || '').toLowerCase();
-  if (/\b(kg|kilo|liter|ltr|gram|gr|telur|minyak)\b/i.test(n)) return true;
-  return false;
-}
-
-function addToCart(idx, qty) {
+// Keranjang & Input Qty Langsung
+function addToCart(idx, qty = 1) {
   const p = productData[idx];
   if (!p) return;
   const ex = cartData.find(c => c.productIndex === idx);
@@ -1962,59 +1948,41 @@ function addToCart(idx, qty) {
   renderCart();
 }
 
-function setCartQty(i, qty) {
+function updateCartQtyDirect(i, val) {
   if (!cartData[i]) return;
-  const val = Number(parseFloat(qty).toFixed(2));
-  if (val <= 0) {
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (!isNaN(num) && num > 0) {
+    cartData[i].qty = Number(num.toFixed(2));
+    const subtotalEl = document.getElementById('subtotal-' + i);
+    if (subtotalEl) {
+      subtotalEl.textContent = 'Rp ' + rupiah(Math.round(cartData[i].price * cartData[i].qty));
+    }
+    const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
+    document.getElementById('totalView').textContent = rupiah(total);
+    renderChange();
+  }
+}
+
+function finishCartQty(i, val) {
+  if (!cartData[i]) return;
+  const cleaned = String(val).replace(',', '.').trim();
+  const num = parseFloat(cleaned);
+  if (isNaN(num) || num <= 0) {
     removeCart(i);
   } else {
-    cartData[i].qty = val;
+    cartData[i].qty = Number(num.toFixed(2));
     renderCart();
   }
 }
 
-function editCartQtyDirect(i) {
-  const item = cartData[i];
-  if (!item) return;
-  const isFrac = isFractionalUnit(item.unit, item.name);
-  const promptMsg = isFrac
-    ? `Ubah takaran "${item.name}" (${item.unit || 'KG/Liter'}):\nKetik angka pecahan atau desimal.\nContoh: 0.25 (seperempat), 0.5 (setengah), 0.75 (tiga perempat), 1.5, dll`
-    : `Ubah jumlah "${item.name}":\nMasukkan angka jumlah:`;
-  const res = prompt(promptMsg, item.qty);
-  if (res === null) return;
-  const cleaned = res.replace(',', '.').trim();
-  const num = parseFloat(cleaned);
-  if (isNaN(num) || num <= 0) {
-    alert('Masukkan angka jumlah yang valid (lebih dari 0).');
-    return;
-  }
-  setCartQty(i, num);
-}
-
 function changeCartQty(i, delta) {
   if (!cartData[i]) return;
-  const item = cartData[i];
-  const cur = Number(item.qty);
-  const isFrac = isFractionalUnit(item.unit, item.name);
-
-  let newQty;
-  if (isFrac) {
-    if (delta > 0) {
-      if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
-      else newQty = Number((cur + 1).toFixed(2));
-    } else {
-      if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
-      else if (cur <= 0.25) newQty = 0;
-      else newQty = Number((cur - 1).toFixed(2));
-    }
-  } else {
-    newQty = Number((cur + delta).toFixed(2));
-  }
-
+  const newQty = Number((Number(cartData[i].qty) + delta).toFixed(2));
   if (newQty <= 0) {
     removeCart(i);
   } else {
-    item.qty = newQty;
+    cartData[i].qty = newQty;
     renderCart();
   }
 }
@@ -2038,37 +2006,31 @@ function renderCart() {
   el.innerHTML = `
     <table class="cart-table">
       <thead>
-        <tr><th>Barang</th><th style="width:110px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:28px"></th></tr>
+        <tr>
+          <th>Barang</th>
+          <th style="width:75px;text-align:center">Qty</th>
+          <th style="text-align:right">Subtotal</th>
+          <th style="width:30px;text-align:center"></th>
+        </tr>
       </thead>
       <tbody>
-        ${cartData.map((c, i) => {
-          const isFrac = isFractionalUnit(c.unit, c.name);
-          return `
+        ${cartData.map((c, i) => `
           <tr>
             <td>
               <b style="color:var(--text-main)">${esc(c.name)}</b><br>
               <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)} / ${esc(c.unit || 'PCS')}</span>
             </td>
             <td style="text-align:center">
-              <div class="qty-stepper">
-                <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
-                <span class="qty-val" title="Klik untuk ketik jumlah langsung" onclick="editCartQtyDirect(${i})">${c.qty}</span>
-                <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
-              </div>
-              ${isFrac ? `
-                <div class="cart-frac-row" title="Pilih takaran cepat">
-                  <button type="button" class="frac-btn ${c.qty === 0.25 ? 'active' : ''}" onclick="setCartQty(${i}, 0.25)">¼</button>
-                  <button type="button" class="frac-btn ${c.qty === 0.5 ? 'active' : ''}" onclick="setCartQty(${i}, 0.5)">½</button>
-                  <button type="button" class="frac-btn ${c.qty === 0.75 ? 'active' : ''}" onclick="setCartQty(${i}, 0.75)">¾</button>
-                  <button type="button" class="frac-btn ${c.qty === 1 ? 'active' : ''}" onclick="setCartQty(${i}, 1)">1</button>
-                </div>
-              ` : ''}
+              <input type="number" step="any" min="0" class="cart-qty-input" value="${c.qty}" onfocus="this.select()" oninput="updateCartQtyDirect(${i}, this.value)" onchange="finishCartQty(${i}, this.value)">
             </td>
-            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(Math.round(c.price * c.qty))}</b></td>
-            <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
+            <td style="text-align:right" class="price-cell">
+              <b id="subtotal-${i}" style="color:var(--text-main);font-size:14px;font-weight:700">Rp ${rupiah(Math.round(c.price * c.qty))}</b>
+            </td>
+            <td style="text-align:center">
+              <button class="cart-del-btn" title="Hapus item" onclick="removeCart(${i})">&times;</button>
+            </td>
           </tr>
-          `;
-        }).join('')}
+        `).join('')}
       </tbody>
     </table>
   `;
