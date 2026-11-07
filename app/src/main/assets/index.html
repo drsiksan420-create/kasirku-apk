@@ -3,113 +3,670 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#1e3a8a">
-<title>Kasirku</title>
+<meta name="theme-color" content="#121414">
+<title>Kasirku POS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#eef2f6;color:#1e293b;font-size:15px;min-height:100vh}
+:root {
+  --surface-lowest: #0c0f0f;
+  --surface-low: #1a1c1c;
+  --surface: #1e2020;
+  --surface-high: #282a2b;
+  --surface-highest: #333535;
+  --surface-dim: #121414;
+  --surface-bright: #37393a;
+  
+  --on-surface: #e2e2e2;
+  --on-surface-variant: #bfcaba;
+  --outline: #8a9485;
+  --outline-variant: #40493d;
 
-/* Header */
-header{background:#1e3a8a;color:#fff;padding:9px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 5px rgba(0,0,0,.15)}
-.header-brand{display:flex;align-items:center;gap:10px}
-.header-logo{width:38px;height:38px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.8);background:#fff}
-.header-title{font-size:20px;font-weight:800;letter-spacing:-.3px}
-.header-right{display:flex;align-items:center;gap:10px}
-.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff}
-.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.sync-dot.online{background:#22c55e}
-.sync-dot.pending{background:#facc15}
-.sync-dot.syncing{background:#fb923c;animation:pulse .8s infinite alternate}
-@keyframes pulse{from{opacity:.4}to{opacity:1}}
-.user-label{font-size:13px;color:#e2e8f0}
-.btn-logout{background:#dc2626;color:#fff;padding:6px 12px;font-size:13px;border-radius:6px;border:none;font-weight:bold;cursor:pointer}
-
-/* Navigation Tabs */
-.tabs-bar{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:#fff;border-bottom:1px solid #cbd5e1}
-.tab-btn{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;padding:10px 18px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
-.tab-btn.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-
-/* Layout & Containers */
-main{max-width:1400px;margin:10px auto;padding:0 12px}
-.box{background:#fff;border-radius:10px;border:1px solid #cbd5e1;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.box-title{font-size:16px;font-weight:800;color:#0f172a;margin-bottom:12px;padding-bottom:6px;border-bottom:2px solid #e2e8f0}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.hidden{display:none!important}
-
-/* Form Controls */
-label{font-size:13px;font-weight:700;color:#334155;display:block;margin-top:6px}
-input,select{font-size:16px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin:4px 0 10px;color:#0f172a;outline:none}
-input:focus,select:focus{border-color:#1e3a8a;box-shadow:0 0 0 3px rgba(30,58,138,.15)}
-button{font-size:15px;font-weight:700;padding:10px 16px;border-radius:8px;border:none;cursor:pointer}
-button:active{transform:scale(.98)}
-.btn-primary{background:#1e3a8a;color:#fff}
-.btn-success{background:#15803d;color:#fff}
-.btn-danger{background:#dc2626;color:#fff}
-.btn-secondary{background:#64748b;color:#fff}
-.btn-light{background:#f1f5f9;color:#334155;border:1px solid #cbd5e1}
-
-/* POS Tablet Split Layout */
-.pos-layout{display:grid;grid-template-columns:1fr;gap:12px}
-@media (min-width:768px){
-  .pos-layout{grid-template-columns:1.25fr 0.75fr;align-items:start}
-  .pos-sticky{position:sticky;top:68px}
+  --primary: #88d982;
+  --on-primary: #003909;
+  --primary-container: #2e7d32;
+  --on-primary-container: #cbffc2;
+  
+  --secondary: #c6c6c7;
+  --secondary-container: #454747;
+  
+  --tertiary: #6dd2ff;
+  --on-tertiary: #003547;
+  
+  --error: #ffb4ab;
+  --error-container: #93000a;
+  
+  --border-color: #2f353b;
+  --border-highlight: #3f464d;
 }
 
-/* Product Keypad Grid */
-.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;max-height:500px;overflow-y:auto;padding-right:4px;margin-top:8px}
-.product-card{background:#fff;border:2px solid #cbd5e1;border-radius:8px;padding:10px 8px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:85px;user-select:none}
-.product-card:active{background:#eff6ff;border-color:#1e3a8a}
-.product-card .p-name{font-weight:700;font-size:14px;color:#0f172a;line-height:1.2}
-.product-card .p-price{font-weight:800;font-size:15px;color:#1e3a8a;margin-top:6px}
-.product-card .p-stock{font-size:11px;color:#64748b;margin-top:2px}
-.product-card .p-stock.low{color:#dc2626;font-weight:700}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--surface-dim);
+  color: var(--on-surface);
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 100vh;
+}
 
-/* Cart & Checkout */
-.cart-wrap{max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{background:#f8fafc;color:#475569;font-weight:700;padding:8px;border-bottom:2px solid #cbd5e1;text-align:left}
-td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
-.qty-stepper{display:inline-flex;align-items:center;gap:4px}
-.qty-btn{width:28px;height:28px;border-radius:6px;background:#e2e8f0;border:none;font-weight:bold;font-size:16px;cursor:pointer}
-.qty-btn:active{background:#cbd5e1}
+/* Tabular figures for money */
+.num, .p-price, .total-amount, .change-amount, td.price-cell {
+  font-variant-numeric: tabular-nums;
+}
 
-.total-box{background:#eff6ff;border:2px solid #93c5fd;border-radius:10px;padding:12px 16px;margin:12px 0;text-align:right}
-.total-label{font-size:13px;font-weight:700;color:#1e40af;text-transform:uppercase}
-.total-amount{font-size:32px;font-weight:900;color:#1e3a8a;line-height:1.1}
+/* Header */
+header {
+  background: var(--surface-low);
+  border-bottom: 1px solid var(--border-color);
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.header-brand { display: flex; align-items: center; gap: 10px; }
+.header-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-highlight);
+  background: var(--surface-lowest);
+}
+.header-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.header-right { display: flex; align-items: center; gap: 8px; }
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--surface-high);
+  border: 1px solid var(--border-highlight);
+  color: var(--on-surface);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.sync-dot.online { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+.sync-dot.pending { background: #facc15; box-shadow: 0 0 6px #facc15; }
+.sync-dot.syncing { background: var(--tertiary); animation: pulse .7s infinite alternate; }
+@keyframes pulse { from { opacity: .4; } to { opacity: 1; } }
+.user-label { font-size: 12px; color: var(--on-surface-variant); font-weight: 600; }
+.btn-logout {
+  background: #24282c;
+  color: var(--error);
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #4a2020;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-logout:active { background: var(--error-container); color: #fff; }
 
-.change-box{background:#f0fdf4;border:2px solid #86efac;border-radius:8px;padding:10px 14px;margin:6px 0 10px;display:flex;justify-content:space-between;align-items:center}
-.change-label{font-size:14px;font-weight:700;color:#166534}
-.change-amount{font-size:24px;font-weight:900;color:#15803d}
+/* Main Container */
+main {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 12px 12px 85px; /* bottom padding for bottom nav */
+}
 
-.quick-cash{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.quick-cash button{flex:1;min-width:65px;padding:8px 4px;font-size:13px;background:#f1f5f9;border:1px solid #cbd5e1;color:#1e293b;border-radius:6px}
+/* Card Boxes */
+.box {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.5);
+}
+.box-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 140px; }
+.hidden { display: none !important; }
 
-.btn-checkout{width:100%;padding:16px;font-size:18px;font-weight:900;border-radius:10px;background:#15803d;color:#fff;border:none;cursor:pointer}
-.btn-checkout:active{background:#166534}
+/* Form Controls */
+label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  display: block;
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+input, select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  background: var(--surface-lowest);
+  border-radius: 4px;
+  width: 100%;
+  margin: 4px 0 10px;
+  color: #fff;
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+}
+input:focus, select:focus {
+  border-color: var(--tertiary);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 2px rgba(109,210,255,0.25);
+}
 
-/* Messages & Alerts */
-.msg{padding:10px 14px;border-radius:8px;margin:8px 0;display:none;font-size:14px;font-weight:600}
-.msg.ok{background:#dcfce7;color:#15803d;border:1px solid #86efac}
-.msg.err{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
+/* Tactile Buttons */
+button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: filter .1s ease, transform .05s ease;
+}
+button:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: linear-gradient(180deg, #32383e 0%, #22262a 100%);
+  color: #fff;
+  border-color: var(--border-highlight);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 4px rgba(0,0,0,0.6);
+}
+.btn-primary:active {
+  background: #1e2124;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+}
+.btn-success {
+  background: linear-gradient(180deg, #388e3c 0%, #2e7d32 100%);
+  color: #fff;
+  border-color: #1b5e20;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 4px rgba(0,0,0,0.6);
+}
+.btn-success:active {
+  background: #1b5e20;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+}
+.btn-danger {
+  background: linear-gradient(180deg, #d32f2f 0%, #c62828 100%);
+  color: #fff;
+  border-color: #8e0000;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 4px rgba(0,0,0,0.6);
+}
+.btn-light {
+  background: var(--surface-high);
+  color: var(--on-surface);
+  border-color: var(--border-highlight);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.btn-secondary {
+  background: var(--secondary-container);
+  color: var(--on-surface);
+  border-color: var(--border-highlight);
+}
 
-/* Login Screen */
-#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f9;padding:16px}
-.login-card{background:#fff;padding:36px 28px;border-radius:18px;width:100%;max-width:390px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid #e2e8f0}
-.login-logo{width:80px;height:80px;object-fit:cover;border-radius:16px;border:2px solid #e2e8f0;box-shadow:0 3px 8px rgba(0,0,0,.06)}
+/* Alerts & Messages */
+.msg {
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin: 8px 0;
+  display: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.msg.ok {
+  background: #003909;
+  color: var(--on-primary-container);
+  border: 1px solid var(--primary-container);
+}
+.msg.err {
+  background: #490005;
+  color: var(--error);
+  border: 1px solid var(--error-container);
+}
+
+/* ====================================================================
+   DASHBOARD CARDS
+   ==================================================================== */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 16px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.4);
+}
+.dash-card-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dash-card-val {
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  margin-top: 6px;
+}
+.dash-card-sub {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  margin-top: 4px;
+}
+
+/* Banner Sync Google Sheets di Dashboard */
+.sync-banner {
+  background: var(--surface-low);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sync-banner.pending { border-left-color: #facc15; }
+.sync-banner-title { font-weight: 800; font-size: 14px; color: #fff; }
+.sync-banner-sub { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; }
+
+/* ====================================================================
+   KASIR & TRANSAKSI (DUAL PANE & SUBVIEW)
+   ==================================================================== */
+.kasir-top-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: var(--surface-low);
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+.sub-tab-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--on-surface-variant);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.sub-tab-btn.active {
+  background: var(--surface-high);
+  color: #fff;
+  border-color: var(--border-highlight);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.pos-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .pos-layout {
+    grid-template-columns: 1.15fr 0.85fr; /* 60% Matrix, 40% Ledger */
+    align-items: start;
+  }
+  .pos-sticky {
+    position: sticky;
+    top: 66px;
+  }
+}
+
+/* Matrix Product Cards */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-top: 8px;
+}
+.product-card {
+  background: linear-gradient(180deg, #282c30 0%, #1e2226 100%);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 12px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 90px;
+  user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.5);
+}
+.product-card:active {
+  background: #16181b;
+  transform: translateY(1px);
+  border-color: var(--primary);
+}
+.product-card .p-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: #fff;
+  line-height: 1.25;
+}
+.product-card .p-price {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--primary);
+  margin-top: 6px;
+}
+.product-card .p-stock {
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  margin-top: 3px;
+}
+.product-card .p-stock.low {
+  color: var(--error);
+  font-weight: 700;
+}
+
+/* Recessed Cart Ledger (Level -1) */
+.recessed-ledger {
+  background: #0d0f11;
+  border: 1px solid #16191c;
+  border-radius: 4px;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), inset 0 0 1px rgba(0,0,0,0.9);
+  padding: 12px;
+}
+.cart-wrap {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  background: var(--surface-high);
+  color: var(--on-surface-variant);
+  font-weight: 700;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+td {
+  padding: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  vertical-align: middle;
+  color: var(--on-surface);
+}
+.cart-table tr:nth-child(even) { background: #111315; }
+.cart-table tr:nth-child(odd) { background: #14171a; }
+
+.qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: var(--surface-high);
+  color: #fff;
+  border: 1px solid var(--border-highlight);
+  font-weight: bold;
+  font-size: 15px;
+  padding: 0;
+  cursor: pointer;
+}
+.qty-btn:active { background: #111; }
+
+/* Total Readout Glowing Display */
+.total-box {
+  background: #0a0b0c;
+  border: 1px solid #1b4d20;
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  text-align: right;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
+}
+.total-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.total-amount {
+  font-size: 32px;
+  font-weight: 900;
+  color: #a3f69c;
+  line-height: 1.1;
+  text-shadow: 0 0 10px rgba(136,217,130,0.3);
+}
+
+/* Hardware LCD Cash Input */
+.cash-display-box {
+  background: #0a0b0c;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 6px 0 10px;
+}
+.change-box {
+  background: #091a0c;
+  border: 1px solid #1e4620;
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.change-label { font-size: 12px; font-weight: 700; color: #88d982; text-transform: uppercase; }
+.change-amount { font-size: 22px; font-weight: 900; color: #a3f69c; }
+
+.quick-cash { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.quick-cash button {
+  flex: 1;
+  min-width: 60px;
+  padding: 8px 4px;
+  font-size: 12px;
+  background: var(--surface-high);
+  border: 1px solid var(--border-highlight);
+  color: #fff;
+  border-radius: 4px;
+}
+
+/* Big Glossy Pay Key */
+.btn-checkout {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 900;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #388e3c 0%, #1b5e20 100%);
+  color: #fff;
+  border: 1px solid #104013;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 8px rgba(0,0,0,0.7), 0 0 12px rgba(46,125,50,0.4);
+  cursor: pointer;
+}
+.btn-checkout:active {
+  background: #144517;
+  transform: translateY(1px);
+}
+
+/* ====================================================================
+   BOTTOM NAVIGATION BAR (HP & TABLET)
+   ==================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: var(--surface-low);
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 990;
+  box-shadow: 0 -3px 12px rgba(0,0,0,0.6);
+}
+.nav-item {
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: none;
+  border-top: 3px solid transparent;
+  color: var(--on-surface-variant);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all .15s ease;
+}
+.nav-item svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.nav-item.active {
+  color: var(--primary);
+  border-top-color: var(--primary);
+  background: linear-gradient(180deg, rgba(136,217,130,0.08) 0%, transparent 100%);
+}
+.nav-item:active { background: var(--surface-high); }
+
+/* Badges */
+.badge-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.badge-green { background: #003909; color: #a3f69c; border: 1px solid #1b5e20; }
+.badge-yellow { background: #423000; color: #fde047; border: 1px solid #713f12; }
+.badge-red { background: #490005; color: #ffb4ab; border: 1px solid #93000a; }
 
 /* Modals */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
-.modal{background:#fff;border-radius:12px;max-width:420px;width:100%;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 10px 25px rgba(0,0,0,.3)}
-.modal-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.modal-actions button{flex:1}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border-highlight);
+  border-radius: 4px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.modal-actions button { flex: 1; }
 
-@media print{
-  html,body{margin:0!important;padding:0!important;width:58mm!important;background:#fff!important}
-  body *{visibility:hidden!important}
-  #receiptModal{display:block!important;position:absolute!important;inset:0!important;background:#fff!important;padding:0!important}
-  #receiptModal .modal{display:block!important;position:absolute!important;left:0!important;top:0!important;width:58mm!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important}
-  #printArea,#printArea *{visibility:visible!important}
-  #printArea{position:relative!important;left:0!important;top:0!important;width:58mm!important;font-family:'Courier New',monospace;font-size:11px;line-height:1.2;color:#000;padding:2mm}
-  .no-print{display:none!important}
-  @page{size:58mm auto;margin:0}
+/* Print Styles */
+@media print {
+  html, body { margin:0!important; padding:0!important; width:58mm!important; background:#fff!important; color:#000!important; }
+  body * { visibility: hidden!important; }
+  #receiptModal { display:block!important; position:absolute!important; inset:0!important; background:#fff!important; padding:0!important; }
+  #receiptModal .modal { display:block!important; position:absolute!important; left:0!important; top:0!important; width:58mm!important; max-width:none!important; padding:0!important; margin:0!important; border:0!important; box-shadow:none!important; background:#fff!important; }
+  #printArea, #printArea * { visibility: visible!important; color:#000!important; }
+  #printArea { position:relative!important; left:0!important; top:0!important; width:58mm!important; font-family:'Courier New', monospace; font-size:11px; line-height:1.2; padding:2mm; }
+  .no-print { display:none!important; }
+  @page { size:58mm auto; margin:0; }
+}
+
+/* Login Screen */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-dim);
+  padding: 16px;
+}
+.login-card {
+  background: var(--surface);
+  padding: 32px 24px;
+  border-radius: 4px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+  border: 1px solid var(--border-color);
+}
+.login-logo {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-highlight);
+  background: var(--surface-lowest);
 }
 </style>
 </head>
@@ -120,19 +677,19 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
   <div class="login-card">
     <div style="text-align:center;margin-bottom:20px">
       <img src="logo.jpeg" alt="Logo Kasirku" class="login-logo">
-      <h1 style="font-size:22px;margin-top:12px;color:#0f172a;font-weight:900">Kasirku</h1>
-      <p style="font-size:13px;color:#64748b;margin-top:3px">Silakan masuk ke akun kasir</p>
+      <h1 style="font-size:20px;margin-top:12px;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:0.04em">Kasirku POS</h1>
+      <p style="font-size:12px;color:var(--on-surface-variant);margin-top:2px">Sistem Kasir Offline-First & Google Sheets</p>
     </div>
     
     <label>User ID</label>
     <input id="loginUser" autocomplete="username" placeholder="Masukkan User ID" autofocus>
     
-    <label>Password</label>
+    <label>Password / PIN</label>
     <input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan Password">
     
     <div id="loginMsg" class="msg"></div>
     
-    <button class="btn-primary" style="width:100%;padding:13px;font-size:16px;margin-top:10px" onclick="doLogin()">Masuk</button>
+    <button class="btn-success" style="width:100%;padding:14px;font-size:15px;margin-top:10px" onclick="doLogin()">MASUK KE SISTEM</button>
   </div>
 </div>
 
@@ -149,186 +706,203 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
         <span id="syncText">Online</span>
       </div>
       <span id="currentUserLabel" class="user-label"></span>
-      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+      <button class="btn-logout" onclick="doLogout()">KELUAR</button>
     </div>
   </header>
 
-  <!-- Navigation Tabs -->
-  <div class="tabs-bar">
-    <button id="tabBtn-kasirTab" class="tab-btn active" onclick="showTab('kasirTab')">Kasir</button>
-    <button id="tabBtn-transaksiTab" class="tab-btn" onclick="showTab('transaksiTab')">Riwayat</button>
-    <button id="tabBtn-barangTab" class="tab-btn" onclick="showTab('barangTab')">Barang & Stok</button>
-    <button id="tabBtn-laporanTab" class="tab-btn" onclick="showTab('laporanTab')">Laporan</button>
-    <button id="tabBtn-pengaturanTab" class="tab-btn" onclick="showTab('pengaturanTab')">Pengaturan</button>
-    <button id="tabBtn-printerTab" class="tab-btn" onclick="showTab('printerTab')">Printer</button>
-  </div>
-
   <main>
-    <!-- TAB 1: KASIR (POS DUAL-PANE) -->
-    <section id="kasirTab" class="tab">
-      <div class="pos-layout">
-        <!-- Sisi Kiri: Scan & Katalog Barang -->
-        <div class="pos-left">
-          <div class="box">
-            <div class="box-title">Pilih / Scan Barang</div>
-            <div class="row">
-              <input id="scanInput" placeholder="Ketik barcode atau kode..." style="margin-bottom:0">
-              <button class="btn-primary" style="max-width:110px" onclick="findBarcode()">Cari</button>
-            </div>
-            <div id="scanMsg" class="msg"></div>
+    <!-- TAB 1: DASHBOARD (TAMPILAN UTAMA SETELAH LOGIN) -->
+    <section id="dashboardTab" class="tab">
+      <!-- Banner Status Sinkronisasi Spreadsheet -->
+      <div id="dashSyncBanner" class="sync-banner">
+        <div>
+          <div class="sync-banner-title" id="dashSyncTitle">Google Sheets: Tersambung</div>
+          <div class="sync-banner-sub" id="dashSyncSub">Semua transaksi aman dan tersinkron.</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-light" style="padding:6px 12px;font-size:12px" onclick="pullFromCloudManual()">Tarik Barang</button>
+          <button class="btn-success" style="padding:6px 12px;font-size:12px" onclick="triggerManualSync()">Kirim Data</button>
+        </div>
+      </div>
 
-            <div style="margin-top:12px">
-              <input id="quickSearchInput" placeholder="Ketik nama barang..." oninput="renderQuickGrid()" style="margin-bottom:4px">
-              <div id="quickGrid" class="product-grid"></div>
-            </div>
+      <!-- Ringkasan Metrik Hari Ini -->
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-label">
+            <span>Omzet Hari Ini</span>
+            <span style="color:var(--primary)">💰</span>
           </div>
+          <div class="dash-card-val" style="color:#a3f69c" id="dashOmzet">Rp 0</div>
+          <div class="dash-card-sub" id="dashTrxCount">0 Transaksi selesai</div>
         </div>
 
-        <!-- Sisi Kanan: Keranjang & Bayar -->
-        <div class="pos-right pos-sticky">
-          <div class="box">
-            <div class="box-title">Keranjang Belanja</div>
-            <div class="cart-wrap">
-              <div id="cartView"></div>
-            </div>
-
-            <div class="total-box">
-              <div class="total-label">Total Belanja</div>
-              <div class="total-amount">Rp <span id="totalView">0</span></div>
-            </div>
-
-            <label>Metode Pembayaran</label>
-            <select id="paymentSelect">
-              <option value="Tunai">Tunai</option>
-              <option value="QRIS">QRIS</option>
-              <option value="DANA">DANA</option>
-              <option value="GoPay">GoPay</option>
-              <option value="OVO">OVO</option>
-              <option value="Transfer">Transfer Bank</option>
-            </select>
-
-            <div id="cashBox">
-              <label>Uang Tunai Diterima</label>
-              <input id="cashReceived" type="number" min="0" placeholder="0" oninput="renderChange()">
-              <div class="quick-cash">
-                <button type="button" onclick="setCashExact()">Uang Pas</button>
-                <button type="button" onclick="addCash(10000)">+10.000</button>
-                <button type="button" onclick="addCash(20000)">+20.000</button>
-                <button type="button" onclick="addCash(50000)">+50.000</button>
-                <button type="button" onclick="addCash(100000)">+100.000</button>
-              </div>
-              <div class="change-box">
-                <span class="change-label">Kembalian:</span>
-                <span class="change-amount">Rp <span id="changeView">0</span></span>
-              </div>
-            </div>
-
-            <button class="btn-checkout" onclick="checkout()">BAYAR & CETAK STRUK</button>
+        <div class="dash-card">
+          <div class="dash-card-label">
+            <span>Estimasi Laba</span>
+            <span style="color:var(--tertiary)">📈</span>
           </div>
+          <div class="dash-card-val" style="color:var(--tertiary)" id="dashProfit">Rp 0</div>
+          <div class="dash-card-sub">Margin laba kotor hari ini</div>
+        </div>
+
+        <div class="dash-card">
+          <div class="dash-card-label">
+            <span>Total Stok Barang</span>
+            <span style="color:#facc15">📦</span>
+          </div>
+          <div class="dash-card-val" id="dashTotalItems">0 Jenis</div>
+          <div class="dash-card-sub" id="dashLowStockSub">0 barang menipis</div>
+        </div>
+      </div>
+
+      <!-- Peringatan Stok & Tombol Cepat Kasir -->
+      <div class="row" style="align-items:start">
+        <div class="box" style="flex:1.2">
+          <div class="box-title">
+            <span>Transaksi Terakhir Hari Ini</span>
+            <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick="openKasirHistory()">Lihat Semua</button>
+          </div>
+          <div id="dashRecentTrx" style="overflow-x:auto"></div>
+        </div>
+
+        <div class="box" style="flex:0.8">
+          <div class="box-title">
+            <span>Status Barang Menipis</span>
+            <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick="showTab('barangTab')">Buka Stok</button>
+          </div>
+          <div id="dashLowStockList"></div>
+          
+          <button class="btn-success" style="width:100%;padding:14px;font-size:14px;margin-top:12px" onclick="showTab('kasirTab')">
+            🛒 BUKA MESIN KASIR
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: RIWAYAT TRANSAKSI -->
-    <section id="transaksiTab" class="tab hidden">
-      <div class="box">
-        <div class="box-title">Riwayat Transaksi Penjualan</div>
-        <div class="row" style="margin-bottom:12px">
-          <input id="searchTransaction" placeholder="Cari nomor struk / kasir..." oninput="renderTransactionList()" style="margin-bottom:0">
-          <button class="btn-secondary" style="max-width:180px" onclick="triggerManualSync()">Kirim ke Google Sheets</button>
+    <!-- TAB 2: KASIR & TRANSAKSI (RIWAYAT DI BAGIAN ATAS JIKA DIKLIK AKAN VIEW) -->
+    <section id="kasirTab" class="tab hidden">
+      <!-- Top Switcher: Kasir POS vs Riwayat Transaksi -->
+      <div class="kasir-top-bar">
+        <button id="subBtn-pos" class="sub-tab-btn active" onclick="showKasirSubView('pos')">
+          🛒 Mesin Kasir
+        </button>
+        <button id="subBtn-history" class="sub-tab-btn" onclick="showKasirSubView('history')">
+          📄 Riwayat Transaksi Penjualan (<span id="trxCountBadge">0</span>)
+        </button>
+      </div>
+
+      <!-- SUBVIEW 1: MESIN KASIR DUAL PANE -->
+      <div id="kasirPosView">
+        <div class="pos-layout">
+          <!-- Sisi Kiri: Recessed Active Order Ledger (40%) -->
+          <div class="pos-right pos-sticky">
+            <div class="box recessed-ledger">
+              <div class="box-title">
+                <span>Struk Belanja Aktif</span>
+                <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick="clearCart()">Kosongkan</button>
+              </div>
+
+              <div class="cart-wrap">
+                <div id="cartView"></div>
+              </div>
+
+              <!-- Digital Readout Display -->
+              <div class="total-box">
+                <div class="total-label">Total Tagihan</div>
+                <div class="total-amount">Rp <span id="totalView">0</span></div>
+              </div>
+
+              <label>Metode Pembayaran</label>
+              <select id="paymentSelect">
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+                <option value="DANA">DANA</option>
+                <option value="GoPay">GoPay</option>
+                <option value="OVO">OVO</option>
+                <option value="Transfer">Transfer Bank</option>
+              </select>
+
+              <div id="cashBox">
+                <label>Uang Tunai Diterima</label>
+                <input id="cashReceived" type="number" min="0" placeholder="0" oninput="renderChange()">
+                <div class="quick-cash">
+                  <button type="button" onclick="setCashExact()">Uang Pas</button>
+                  <button type="button" onclick="addCash(10000)">+10k</button>
+                  <button type="button" onclick="addCash(20000)">+20k</button>
+                  <button type="button" onclick="addCash(50000)">+50k</button>
+                  <button type="button" onclick="addCash(100000)">+100k</button>
+                </div>
+                <div class="change-box">
+                  <span class="change-label">Kembalian:</span>
+                  <span class="change-amount">Rp <span id="changeView">0</span></span>
+                </div>
+              </div>
+
+              <button class="btn-checkout" onclick="checkout()">BAYAR & CETAK STRUK</button>
+            </div>
+          </div>
+
+          <!-- Sisi Kanan: Matrix Product Grid (60%) -->
+          <div class="pos-left">
+            <div class="box">
+              <div class="box-title">Katalog Produk</div>
+              <div>
+                <input id="quickSearchInput" placeholder="🔍 Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
+                <div id="quickGrid" class="product-grid"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="transactionListView" style="overflow-x:auto"></div>
+      </div>
+
+      <!-- SUBVIEW 2: RIWAYAT TRANSAKSI LENGKAP -->
+      <div id="kasirHistoryView" class="hidden">
+        <div class="box">
+          <div class="box-title">
+            <span>Daftar Riwayat Transaksi</span>
+            <button class="btn-light" style="padding:4px 10px;font-size:12px" onclick="showKasirSubView('pos')">← Kembali ke Kasir</button>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <input id="searchTransaction" placeholder="🔍 Cari nomor struk / kasir / pembayaran..." oninput="renderTransactionList()" style="margin-bottom:0">
+            <button class="btn-success" style="max-width:200px" onclick="triggerManualSync()">Kirim ke Google Sheets</button>
+          </div>
+          <div id="transactionListView" style="overflow-x:auto"></div>
+        </div>
       </div>
     </section>
 
-    <!-- TAB 3: BARANG & STOK -->
+    <!-- TAB 3: STOK BARANG -->
     <section id="barangTab" class="tab hidden">
       <div class="box">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #e2e8f0">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-color)">
           <div>
             <div style="display:flex;align-items:center;gap:8px">
-              <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0">Daftar Barang & Stok</h2>
-              <span id="totalProductCount" style="font-size:12px;padding:3px 9px;border-radius:12px;background:#e2e8f0;color:#334155;font-weight:700">0 Barang</span>
+              <h2 style="font-size:16px;font-weight:800;color:#fff;margin:0;text-transform:uppercase;letter-spacing:0.04em">Daftar Barang & Stok</h2>
+              <span id="totalProductCount" class="badge-tag badge-green">0 Barang</span>
             </div>
-            <p style="font-size:13px;color:#64748b;margin-top:2px">Kelola harga jual dan jumlah stok barang warung</p>
+            <p style="font-size:12px;color:var(--on-surface-variant);margin-top:2px">Kelola data harga jual dan jumlah stok barang toko</p>
           </div>
-          <button class="btn-success" style="padding:10px 18px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:6px" onclick="openAddProductModal()">
-            <span>+ Tambah Barang Baru</span>
+          <button class="btn-success" style="padding:10px 16px;font-weight:800" onclick="openAddProductModal()">
+            <span>+ TAMBAH BARANG BARU</span>
           </button>
         </div>
 
-        <div style="margin-bottom:14px">
-          <input id="searchProduct" placeholder="🔍 Ketik nama barang untuk mencari..." oninput="renderProductList()" style="margin-bottom:0;font-size:15px;padding:11px 14px;background:#f8fafc">
+        <div style="margin-bottom:12px">
+          <input id="searchProduct" placeholder="🔍 Ketik nama barang untuk mencari..." oninput="renderProductList()" style="margin-bottom:0">
         </div>
 
         <div id="productView" style="overflow-x:auto"></div>
       </div>
     </section>
 
-    <!-- TAB 4: LAPORAN -->
-    <section id="laporanTab" class="tab hidden">
-      <div class="box">
-        <div class="box-title">Laporan Penjualan</div>
-        <div class="row">
-          <div><label>Dari Tanggal</label><input type="date" id="dateFrom"></div>
-          <div><label>Sampai Tanggal</label><input type="date" id="dateTo"></div>
-        </div>
-        <div class="row">
-          <button class="btn-primary" onclick="renderReport()">Tampilkan</button>
-          <button class="btn-light" onclick="todayReport()">Hari Ini</button>
-        </div>
-        <div id="reportView" style="margin-top:14px"></div>
-        <button class="btn-danger" style="margin-top:16px" onclick="clearSales()">Hapus Riwayat di Tablet</button>
-      </div>
-    </section>
-
-    <!-- TAB 5: PENGATURAN (GOOGLE SHEETS, TOKO & USER) -->
+    <!-- TAB 4: PENGATURAN (AKUN CRUD, GOOGLE SHEETS, PRINTER, TOKO) -->
     <section id="pengaturanTab" class="tab hidden">
-      <div class="box">
-        <div class="box-title">Koneksi Google Sheets</div>
-        <p style="font-size:13px;color:#64748b;margin-bottom:10px">
-          Status Data: <b id="outboxCountBadge" style="color:#b91c1c">0 transaksi belum terkirim</b>
-        </p>
-        <label>Alamat Web App Google (Apps Script)</label>
-        <input id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
-        <div id="webhookMsg" class="msg"></div>
-        <div class="row">
-          <button class="btn-success" onclick="triggerManualSync()">Kirim Data ke Google Sheets</button>
-          <button class="btn-secondary" onclick="pullFromCloudManual()">Tarik Data Barang Terbaru</button>
-          <button class="btn-primary" onclick="saveWebhookUrl()">Simpan & Tes Koneksi</button>
-        </div>
-
-        <div style="margin-top:16px;background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;color:#334155">
-          <div style="font-weight:800;color:#1e3a8a;font-size:14px;margin-bottom:6px">📋 Panduan 1 Menit Menghubungkan Google Spreadsheet:</div>
-          <ol style="margin-left:18px;line-height:1.6">
-            <li>Buka browser Google Chrome di laptop, lalu kunjungi: <a href="https://sheets.new" target="_blank" style="color:#1e3a8a;font-weight:700">sheets.new</a> untuk membuat spreadsheet baru.</li>
-            <li>Di spreadsheet Anda, klik menu atas: <b>Ekstensi (Extensions)</b> &gt; <b>Apps Script</b>.</li>
-            <li>Hapus semua teks di sana, lalu salin seluruh isi file <b>Kasir-Warung-Apps-Script.js</b> (ada di folder proyek ini) dan tempel di sana.</li>
-            <li>Klik tombol biru <b>Terapkan (Deploy)</b> di kanan atas &gt; <b>Deployment baru</b>.</li>
-            <li>Pilih jenis <b>Aplikasi Web</b>, ubah akses ke: <b>Siapa saja (Anyone)</b>, lalu klik <b>Terapkan</b>.</li>
-            <li>Salin URL Aplikasi Web (yang berakhiran <code>/exec</code>), tempel ke kotak di atas, lalu klik <b>Simpan & Tes Koneksi</b>.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="box">
-        <div class="box-title">Nama & Alamat Toko (Tampil di Struk)</div>
-        <label>Nama Toko / Warung</label>
-        <input id="storeName" placeholder="Kasirku">
-        <label>Alamat Toko</label>
-        <input id="storeAddress" placeholder="Jl. Mawar No. 12">
-        <label>Nomor Telepon / WhatsApp</label>
-        <input id="storePhone" placeholder="0812-3456-7890">
-        <label>Pesan Bawah Struk</label>
-        <input id="storeFooter" placeholder="TERIMA KASIH ATAS KUNJUNGAN ANDA">
-        <button class="btn-primary" onclick="saveStoreSettings()">Simpan Pengaturan Struk</button>
-      </div>
-
+      <!-- 1. PENGATURAN AKUN KASIR (CRUD) -->
       <div id="adminUserBox" class="box">
-        <div class="box-title">Kelola Kasir & Pengguna</div>
-        <p style="font-size:13px;color:#64748b;margin-bottom:12px">
-          Tambah akun kasir baru. Akun kasir juga otomatis tersinkron ke Google Sheets di tab <b>Pengguna</b>.
-        </p>
+        <div class="box-title">
+          <span>Pengaturan Akun & Kasir (CRUD)</span>
+          <span style="font-size:11px;color:var(--primary);text-transform:none">Otomatis Sinkron ke Spreadsheet</span>
+        </div>
         <div class="row">
           <div>
             <label>User ID Baru</label>
@@ -341,7 +915,7 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
         </div>
         <div class="row">
           <div>
-            <label>Password / PIN (minimal 4 angka/huruf)</label>
+            <label>Password / PIN (minimal 4 karakter)</label>
             <input id="newUserPass" type="password" placeholder="Ketik password atau PIN">
           </div>
           <div>
@@ -352,30 +926,46 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
             </select>
           </div>
         </div>
-        <button class="btn-primary" style="margin-top:4px" onclick="addUser()">+ Tambah Kasir</button>
+        <button class="btn-primary" onclick="addUser()">+ TAMBAH KASIR</button>
         <div id="userMsg" class="msg"></div>
 
-        <div style="margin-top:16px">
+        <div style="margin-top:14px">
           <div id="userList" style="overflow-x:auto"></div>
         </div>
       </div>
 
+      <!-- 2. PENGATURAN GOOGLE SHEETS -->
       <div class="box">
-        <div class="box-title">Cadangan Data Manual (File)</div>
+        <div class="box-title">Pengaturan Google Sheets</div>
+        <p style="font-size:12px;color:var(--on-surface-variant);margin-bottom:10px">
+          Status Data: <b id="outboxCountBadge" style="color:var(--error)">0 transaksi belum terkirim</b>
+        </p>
+        <label>Alamat Web App Google (Apps Script)</label>
+        <input id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <div id="webhookMsg" class="msg"></div>
         <div class="row">
-          <button class="btn-light" onclick="backupData()">Simpan File Cadangan</button>
-          <button class="btn-light" onclick="document.getElementById('restoreFile').click()">Buka File Cadangan</button>
+          <button class="btn-success" onclick="triggerManualSync()">Kirim Data ke Google Sheets</button>
+          <button class="btn-secondary" onclick="pullFromCloudManual()">Tarik Data Barang Terbaru</button>
+          <button class="btn-primary" onclick="saveWebhookUrl()">Simpan & Tes Koneksi</button>
         </div>
-        <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreData(event)">
-      </div>
-    </section>
 
-    <!-- TAB 6: PRINTER BLUETOOTH -->
-    <section id="printerTab" class="tab hidden">
+        <div style="margin-top:14px;background:var(--surface-lowest);padding:12px;border-radius:4px;border:1px solid var(--border-color);font-size:12px;color:var(--on-surface-variant)">
+          <div style="font-weight:800;color:var(--primary);margin-bottom:4px">📋 Panduan 1 Menit Menghubungkan Google Spreadsheet:</div>
+          <ol style="margin-left:16px;line-height:1.6">
+            <li>Buka <b>sheets.new</b> di browser untuk membuat spreadsheet baru.</li>
+            <li>Klik menu <b>Ekstensi</b> &gt; <b>Apps Script</b>, tempel kode dari <code>Kasir-Warung-Apps-Script.js</code>, lalu Simpan.</li>
+            <li>Klik <b>Terapkan (Deploy)</b> &gt; <b>Deployment baru</b>. Pilih jenis <b>Aplikasi Web</b>.</li>
+            <li>Set <b>Siapa yang memiliki akses</b> ke <b>Siapa saja (Anyone)</b>, lalu klik Terapkan.</li>
+            <li>Tempel URL Web App ke kotak di atas lalu klik <b>Simpan & Tes Koneksi</b>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 3. PENGATURAN PRINTER BLUETOOTH (THERMAL 58MM) -->
       <div class="box">
-        <div class="box-title">Printer Bluetooth (Thermal 58mm)</div>
-        <p style="font-size:13px;color:#64748b;margin-bottom:10px">
-          Pasangkan printer terlebih dahulu di menu Bluetooth tablet sebelum disambungkan di sini.
+        <div class="box-title">Pengaturan Printer Bluetooth (Thermal 58mm)</div>
+        <p style="font-size:12px;color:var(--on-surface-variant);margin-bottom:10px">
+          Pasangkan printer bluetooth di tablet/HP terlebih dahulu sebelum disambungkan di sini.
         </p>
         <label>Pilih Printer yang Terpasang</label>
         <select id="printerSelect"><option value="">Pilih printer...</option></select>
@@ -385,7 +975,7 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
           <button class="btn-secondary" onclick="disconnectPrinter()">Putuskan</button>
         </div>
         
-        <div id="printerStatus" style="font-size:14px;font-weight:700;padding:12px;margin:12px 0;background:#f8fafc;border-radius:8px;border-left:4px solid #1e3a8a">
+        <div id="printerStatus" style="font-size:13px;font-weight:700;padding:10px;margin:10px 0;background:var(--surface-lowest);border-radius:4px;border-left:4px solid var(--tertiary)">
           Status: Belum terhubung
         </div>
 
@@ -394,45 +984,89 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
           <button class="btn-light" onclick="printLastReceiptDirect()">Cetak Ulang Struk Terakhir</button>
         </div>
 
-        <label style="display:flex;align-items:center;gap:8px;margin-top:14px;cursor:pointer">
+        <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer">
           <input id="autoPrint" type="checkbox" style="width:auto;margin:0" onchange="saveAutoPrint()"> 
           Cetak struk otomatis setiap selesai transaksi
         </label>
       </div>
+
+      <!-- 4. PENGATURAN TOKO (STRUK) -->
+      <div class="box">
+        <div class="box-title">Nama & Alamat Toko (Tampil di Struk)</div>
+        <div class="row">
+          <div><label>Nama Toko / Warung</label><input id="storeName" placeholder="Kasirku"></div>
+          <div><label>Nomor Telepon / WA</label><input id="storePhone" placeholder="0812-3456-7890"></div>
+        </div>
+        <label>Alamat Toko</label>
+        <input id="storeAddress" placeholder="Jl. Mawar No. 12">
+        <label>Pesan Bawah Struk</label>
+        <input id="storeFooter" placeholder="TERIMA KASIH ATAS KUNJUNGAN ANDA">
+        <button class="btn-primary" onclick="saveStoreSettings()">SIMPAN PENGATURAN STRUK</button>
+      </div>
+
+      <!-- 5. CADANGAN DATA MANUAL (JSON) -->
+      <div class="box">
+        <div class="box-title">Cadangan Data Manual (JSON)</div>
+        <div class="row">
+          <button class="btn-light" onclick="backupData()">Simpan File Cadangan</button>
+          <button class="btn-light" onclick="document.getElementById('restoreFile').click()">Buka File Cadangan</button>
+        </div>
+        <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreData(event)">
+      </div>
     </section>
   </main>
+
+  <!-- BOTTOM NAVIGATION BAR (HP & TABLET) -->
+  <nav class="bottom-nav">
+    <button id="navBtn-dashboardTab" class="nav-item active" onclick="showTab('dashboardTab')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button id="navBtn-kasirTab" class="nav-item" onclick="showTab('kasirTab')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h0"/><path d="M2 9.5h20"/><path d="M6 16.5h4"/><path d="M14 16.5h4"/><path d="M8 6h8"/></svg>
+      <span>Kasir</span>
+    </button>
+    <button id="navBtn-barangTab" class="nav-item" onclick="showTab('barangTab')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>Stok</span>
+    </button>
+    <button id="navBtn-pengaturanTab" class="nav-item" onclick="showTab('pengaturanTab')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
 </div>
 
 <!-- Modal Tambah / Edit Barang -->
 <div id="productModal" class="modal-overlay hidden" onclick="if(event.target===this)closeProductModal()">
-  <div class="modal" style="max-width:480px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #e2e8f0">
-      <h3 id="formTitle" style="font-size:18px;font-weight:800;color:#0f172a;margin:0">Tambah Barang Baru</h3>
-      <button type="button" onclick="closeProductModal()" style="background:none;border:none;font-size:24px;color:#64748b;cursor:pointer;padding:0 6px;line-height:1">&times;</button>
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-color)">
+      <h3 id="formTitle" style="font-size:16px;font-weight:800;color:#fff;margin:0;text-transform:uppercase;letter-spacing:0.04em">Tambah Barang Baru</h3>
+      <button type="button" onclick="closeProductModal()" style="background:none;border:none;font-size:24px;color:var(--on-surface-variant);cursor:pointer;padding:0 6px;line-height:1">&times;</button>
     </div>
 
     <input type="hidden" id="editIndex">
 
-    <div style="margin-bottom:12px">
-      <label style="font-weight:700;color:#1e293b;font-size:14px">Nama Barang <span style="color:#dc2626">*</span></label>
-      <input id="itemName" placeholder="Contoh: Beras Ramos 5kg, Telur 1kg..." style="font-size:15px;padding:11px">
+    <div style="margin-bottom:10px">
+      <label>Nama Barang <span style="color:var(--error)">*</span></label>
+      <input id="itemName" placeholder="Contoh: Beras Ramos 5kg, Telur 1kg...">
     </div>
 
-    <div class="row" style="gap:10px">
+    <div class="row">
       <div>
-        <label style="font-weight:700;color:#1e293b;font-size:14px">Harga Jual (Rp) <span style="color:#dc2626">*</span></label>
-        <input id="itemPrice" type="number" min="0" placeholder="0" style="font-size:16px;font-weight:700;color:#1e3a8a;padding:11px">
+        <label>Harga Jual (Rp) <span style="color:var(--error)">*</span></label>
+        <input id="itemPrice" type="number" min="0" placeholder="0" style="color:var(--primary);font-weight:700">
       </div>
       <div>
-        <label style="font-weight:700;color:#1e293b;font-size:14px">Jumlah Stok</label>
-        <input id="itemStock" type="number" min="0" step="any" placeholder="0" style="font-size:16px;font-weight:700;padding:11px">
+        <label>Jumlah Stok Awal</label>
+        <input id="itemStock" type="number" min="0" step="any" placeholder="0" style="font-weight:700">
       </div>
     </div>
 
-    <div class="row" style="gap:10px">
+    <div class="row">
       <div>
-        <label style="font-weight:700;color:#1e293b;font-size:14px">Satuan</label>
-        <select id="itemUnit" style="font-size:15px;padding:11px">
+        <label>Satuan</label>
+        <select id="itemUnit">
           <option value="PCS">PCS (Biji / Satuan)</option>
           <option value="Bungkus">Bungkus</option>
           <option value="KG">KG (Kilogram)</option>
@@ -447,20 +1081,20 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
         </select>
       </div>
       <div>
-        <label style="font-weight:700;color:#475569;font-size:13px">Harga Modal (Rp) <span style="font-size:11px;color:#64748b;font-weight:normal">(Opsional)</span></label>
-        <input id="itemCost" type="number" min="0" placeholder="0" style="font-size:15px;padding:11px">
+        <label>Harga Modal (Rp) <span style="font-size:10px;color:var(--on-surface-variant)">(Opsional)</span></label>
+        <input id="itemCost" type="number" min="0" placeholder="0">
       </div>
     </div>
 
-    <div style="margin-top:6px;padding-top:10px;border-top:1px dashed #cbd5e1">
-      <div class="row" style="gap:10px">
+    <div style="margin-top:6px;padding-top:10px;border-top:1px dashed var(--border-color)">
+      <div class="row">
         <div>
-          <label style="font-weight:700;color:#475569;font-size:13px">Barcode / Kode <span style="font-size:11px;color:#64748b;font-weight:normal">(Opsional)</span></label>
-          <input id="itemCode" placeholder="Scan barcode jika ada" style="font-size:14px;padding:10px">
+          <label>Barcode / Kode <span style="font-size:10px;color:var(--on-surface-variant)">(Opsional)</span></label>
+          <input id="itemCode" placeholder="Scan barcode jika ada">
         </div>
         <div>
-          <label style="font-weight:700;color:#475569;font-size:13px">Peringatan Stok Kurang Dari</label>
-          <input id="itemMinStock" type="number" min="0" value="2" style="font-size:14px;padding:10px">
+          <label>Peringatan Stok Kurang Dari</label>
+          <input id="itemMinStock" type="number" min="0" value="2">
         </div>
       </div>
     </div>
@@ -468,8 +1102,8 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
     <div id="itemMsg" class="msg"></div>
 
     <div style="margin-top:16px;display:flex;gap:10px">
-      <button class="btn-success" style="flex:2;padding:13px;font-size:16px;font-weight:800;border-radius:8px" onclick="saveItem()">SIMPAN BARANG</button>
-      <button class="btn-light" style="flex:1;padding:13px;font-size:14px;border-radius:8px" onclick="closeProductModal()">Batal</button>
+      <button class="btn-success" style="flex:2;padding:12px;font-size:14px;font-weight:800" onclick="saveItem()">SIMPAN BARANG</button>
+      <button class="btn-light" style="flex:1;padding:12px;font-size:13px" onclick="closeProductModal()">Batal</button>
     </div>
   </div>
 </div>
@@ -488,7 +1122,7 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 
 <script>
 /**
- * Kasirku — Sistem Kasir Tablet Standar & Bersih
+ * Kasirku — Holo Cashier POS Design System & Offline-First Engine
  */
 const KEYS = {
   products: 'kasir_products_v3',
@@ -516,7 +1150,7 @@ let isSyncing = false;
 const _cb = {};
 let _cbn = 0;
 
-// Web Audio API untuk suara scan & checkout
+// Web Audio API
 let audioCtx = null;
 function playBeep() {
   try {
@@ -661,7 +1295,7 @@ function updateSyncBadge() {
   
   if (outboxBadge) {
     outboxBadge.textContent = outboxData.length + ' transaksi belum terkirim';
-    outboxBadge.style.color = outboxData.length > 0 ? '#b91c1c' : '#15803d';
+    outboxBadge.style.color = outboxData.length > 0 ? 'var(--error)' : 'var(--primary)';
   }
 
   if (isSyncing) {
@@ -730,6 +1364,7 @@ function enterApp() {
     adminBox.style.display = (currentUser && currentUser.role === 'admin') ? '' : 'none';
   }
 
+  showTab('dashboardTab'); // Default ke Dashboard setelah login!
   renderAll();
   updateSyncBadge();
   triggerAutoSync();
@@ -756,25 +1391,157 @@ function checkSession() {
   }
 }
 
-// Navigasi Tab
+// Navigasi Tab Utama
 function showTab(id) {
   document.querySelectorAll('.tab').forEach(x => x.classList.add('hidden'));
-  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
   
   const target = document.getElementById(id);
-  const btn = document.getElementById('tabBtn-' + id);
+  const btn = document.getElementById('navBtn-' + id);
   if (target) target.classList.remove('hidden');
   if (btn) btn.classList.add('active');
 
-  if (id === 'kasirTab') { renderQuickGrid(); renderCart(); }
-  if (id === 'transaksiTab') renderTransactionList();
+  if (id === 'dashboardTab') renderDashboard();
+  if (id === 'kasirTab') { showKasirSubView('pos'); renderQuickGrid(); renderCart(); }
   if (id === 'barangTab') renderProductList();
-  if (id === 'laporanTab') renderReport();
   if (id === 'pengaturanTab') renderPengaturan();
-  if (id === 'printerTab') refreshPrinters();
 }
 
-// Quick Grid (Katalog Barang Layar Kasir)
+// Subview Switcher di Kasir
+function showKasirSubView(sub) {
+  const posView = document.getElementById('kasirPosView');
+  const histView = document.getElementById('kasirHistoryView');
+  const btnPos = document.getElementById('subBtn-pos');
+  const btnHist = document.getElementById('subBtn-history');
+
+  if (sub === 'history') {
+    if (posView) posView.classList.add('hidden');
+    if (histView) histView.classList.remove('hidden');
+    if (btnPos) btnPos.classList.remove('active');
+    if (btnHist) btnHist.classList.add('active');
+    renderTransactionList();
+  } else {
+    if (posView) posView.classList.remove('hidden');
+    if (histView) histView.classList.add('hidden');
+    if (btnPos) btnPos.classList.add('active');
+    if (btnHist) btnHist.classList.remove('active');
+    renderQuickGrid();
+    renderCart();
+  }
+}
+
+function openKasirHistory() {
+  showTab('kasirTab');
+  showKasirSubView('history');
+}
+
+// ====================================================================
+// TAB 1: DASHBOARD
+// ====================================================================
+function renderDashboard() {
+  const today = dateKey();
+  const todaySales = salesData.filter(s => (s.date === today || (s.datetime && s.datetime.includes(today))));
+  const omzet = todaySales.reduce((s, x) => s + Number(x.amount || 0), 0);
+  const profit = todaySales.reduce((s, x) => s + Number(x.profit || 0), 0);
+
+  // Metrik Cards
+  const elOmzet = document.getElementById('dashOmzet');
+  if (elOmzet) elOmzet.textContent = 'Rp ' + rupiah(omzet);
+
+  const elProfit = document.getElementById('dashProfit');
+  if (elProfit) elProfit.textContent = 'Rp ' + rupiah(profit);
+
+  const elTrx = document.getElementById('dashTrxCount');
+  if (elTrx) elTrx.textContent = todaySales.length + ' Transaksi selesai hari ini';
+
+  const elItems = document.getElementById('dashTotalItems');
+  if (elItems) elItems.textContent = productData.length + ' Jenis';
+
+  // Banner Sync Status
+  const banner = document.getElementById('dashSyncBanner');
+  const bTitle = document.getElementById('dashSyncTitle');
+  const bSub = document.getElementById('dashSyncSub');
+  const url = apiUrl();
+
+  if (!url) {
+    if (banner) { banner.className = 'sync-banner pending'; }
+    if (bTitle) bTitle.textContent = 'Google Sheets: Belum Dihubungkan';
+    if (bSub) bSub.textContent = 'Masukkan alamat Web App Google Sheets di tab Pengaturan.';
+  } else if (outboxData.length > 0) {
+    if (banner) { banner.className = 'sync-banner pending'; }
+    if (bTitle) bTitle.textContent = 'Google Sheets: ' + outboxData.length + ' Transaksi Belum Terkirim';
+    if (bSub) bSub.textContent = 'Klik tombol "Kirim Data" untuk menyinkronkan ke spreadsheet.';
+  } else {
+    if (banner) { banner.className = 'sync-banner'; }
+    if (bTitle) bTitle.textContent = 'Google Sheets: Tersambung & Sinkron';
+    if (bSub) bSub.textContent = 'Semua data transaksi tersimpan aman di Google Spreadsheet.';
+  }
+
+  // Barang Stok Menipis
+  const lowList = productData.filter(p => Number(p.stock) <= Number(p.min || 2));
+  const elLowSub = document.getElementById('dashLowStockSub');
+  if (elLowSub) {
+    elLowSub.textContent = lowList.length > 0 ? (lowList.length + ' barang stok menipis!') : 'Semua stok aman';
+    elLowSub.style.color = lowList.length > 0 ? 'var(--error)' : 'var(--primary)';
+  }
+
+  const elLowBox = document.getElementById('dashLowStockList');
+  if (elLowBox) {
+    if (!lowList.length) {
+      elLowBox.innerHTML = '<p style="padding:10px 0;color:var(--primary);font-size:12px">✓ Tidak ada barang yang stoknya menipis.</p>';
+    } else {
+      elLowBox.innerHTML = `
+        <div style="max-height:180px;overflow-y:auto">
+          ${lowList.map(p => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+              <div>
+                <b style="font-size:13px;color:#fff">${esc(p.name)}</b>
+                <div style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(p.price)}</div>
+              </div>
+              <span class="badge-tag ${Number(p.stock) <= 0 ? 'badge-red' : 'badge-yellow'}">
+                ${Number(p.stock) <= 0 ? 'HABIS' : 'Sisa ' + qtyText(p.stock, p.unit)}
+              </span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  // Transaksi Terakhir (5 transaksi)
+  const elRecent = document.getElementById('dashRecentTrx');
+  if (elRecent) {
+    const list = [...salesData].reverse().slice(0, 5);
+    if (!list.length) {
+      elRecent.innerHTML = '<p style="padding:14px;color:var(--on-surface-variant);font-size:12px">Belum ada transaksi hari ini.</p>';
+    } else {
+      elRecent.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>Kasir</th><th>Total</th><th>Bayar</th><th>Struk</th></tr>
+          </thead>
+          <tbody>
+            ${list.map(s => `
+              <tr>
+                <td><b>${esc(s.datetime || s.date)}</b></td>
+                <td>${esc(s.cashierName || s.cashier || '-')}</td>
+                <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b></td>
+                <td>${esc(s.payment)}</td>
+                <td>
+                  <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+  }
+}
+
+// ====================================================================
+// TAB 2: KASIR (POS)
+// ====================================================================
 function renderQuickGrid() {
   const el = document.getElementById('quickGrid');
   if (!el) return;
@@ -783,19 +1550,20 @@ function renderQuickGrid() {
   const list = productData.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase().includes(q));
 
   if (!list.length) {
-    el.innerHTML = '<p style="padding:14px;color:#64748b">Barang tidak ditemukan</p>';
+    el.innerHTML = '<p style="padding:14px;color:var(--on-surface-variant)">Barang tidak ditemukan</p>';
     return;
   }
 
   el.innerHTML = list.map((p) => {
     const origIdx = productData.indexOf(p);
+    const isLow = Number(p.stock) <= Number(p.min || 2);
     return `
       <div class="product-card" onclick="quickAddCart(${origIdx})">
         <div>
           <div class="p-name">${esc(p.name)}</div>
           <div class="p-price">Rp ${rupiah(p.price)}</div>
         </div>
-        <div class="p-stock ${Number(p.stock) <= Number(p.min || 0) ? 'low' : ''}">Stok: ${qtyText(p.stock, p.unit)}</div>
+        <div class="p-stock ${isLow ? 'low' : ''}">Stok: ${qtyText(p.stock, p.unit)}</div>
       </div>
     `;
   }).join('');
@@ -804,23 +1572,6 @@ function renderQuickGrid() {
 function quickAddCart(idx) {
   addToCart(idx, 1);
   playBeep();
-}
-
-function findBarcode() {
-  const input = document.getElementById('scanInput');
-  const q = (input.value || '').trim().toLowerCase();
-  if (!q) return;
-
-  const idx = productData.findIndex(p => String(p.code || '').toLowerCase() === q);
-  if (idx < 0) {
-    showMessage('scanMsg', 'Kode barang tidak ditemukan', 'err');
-    return;
-  }
-
-  addToCart(idx, 1);
-  playBeep();
-  input.value = '';
-  showMessage('scanMsg', 'Barang ditambahkan', 'ok');
 }
 
 // Keranjang
@@ -855,36 +1606,42 @@ function changeCartQty(i, delta) {
   }
 }
 
+function clearCart() {
+  if (!cartData.length) return;
+  cartData = [];
+  renderCart();
+}
+
 function renderCart() {
   const el = document.getElementById('cartView');
   if (!cartData.length) {
-    el.innerHTML = '<p style="text-align:center;padding:24px;color:#64748b">Keranjang kosong</p>';
+    el.innerHTML = '<p style="text-align:center;padding:24px;color:var(--on-surface-variant)">Keranjang belanja kosong</p>';
     document.getElementById('totalView').textContent = '0';
     renderChange();
     return;
   }
 
   el.innerHTML = `
-    <table>
+    <table class="cart-table">
       <thead>
-        <tr><th>Barang</th><th style="width:105px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:36px"></th></tr>
+        <tr><th>Barang</th><th style="width:100px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
       </thead>
       <tbody>
         ${cartData.map((c, i) => `
           <tr>
             <td>
-              <b>${esc(c.name)}</b><br>
-              <span style="font-size:12px;color:#64748b">Rp ${rupiah(c.price)}</span>
+              <b style="color:#fff">${esc(c.name)}</b><br>
+              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)}</span>
             </td>
             <td style="text-align:center">
               <div class="qty-stepper">
                 <button type="button" class="qty-btn" onclick="changeCartQty(${i}, -1)">-</button>
-                <span style="font-weight:700;min-width:24px">${c.qty}</span>
+                <span style="font-weight:700;min-width:24px;color:#fff">${c.qty}</span>
                 <button type="button" class="qty-btn" onclick="changeCartQty(${i}, 1)">+</button>
               </div>
             </td>
-            <td style="text-align:right"><b>Rp ${rupiah(c.price * c.qty)}</b></td>
-            <td><button class="btn-danger" style="padding:4px 8px;font-size:12px" onclick="removeCart(${i})">x</button></td>
+            <td style="text-align:right" class="price-cell"><b style="color:#a3f69c">Rp ${rupiah(c.price * c.qty)}</b></td>
+            <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
           </tr>
         `).join('')}
       </tbody>
@@ -921,7 +1678,7 @@ function addCash(amount) {
   renderChange();
 }
 
-// CHECKOUT
+// CHECKOUT & CETAK STRUK
 async function checkout() {
   if (!cartData.length) return alert('Keranjang belanja masih kosong');
 
@@ -938,7 +1695,7 @@ async function checkout() {
   const cash = Number(document.getElementById('cashReceived').value || 0);
 
   if (isTunai && cash < amount) {
-    return alert('Uang tunai kurang dari total belanja.');
+    return alert('Uang tunai kurang dari total tagihan.');
   }
 
   // 1. Kurangi stok lokal
@@ -974,7 +1731,6 @@ async function checkout() {
   document.getElementById('cashReceived').value = '';
   renderCart();
   renderQuickGrid();
-  renderTransactionList();
   updateSyncBadge();
 
   // Tampilkan & Cetak
@@ -987,115 +1743,13 @@ async function checkout() {
   triggerAutoSync();
 }
 
-// SYNC KE GOOGLE SHEETS
-async function triggerAutoSync() {
-  if (isSyncing || outboxData.length === 0) return;
-  if (!isNetworkOnline()) {
-    updateSyncBadge();
-    return;
-  }
-  syncOutbox();
-}
-
-async function triggerManualSync() {
-  if (isSyncing) return alert('Sedang menyinkronkan data...');
-  const ok = await syncOutbox(true);
-  if (ok) {
-    await pullFromCloud();
-    renderAll();
-    alert('Data penjualan berhasil dikirim ke Google Sheets.');
-  }
-}
-
-async function syncOutbox(isManual = false) {
-  if (isSyncing) return false;
-  if (outboxData.length === 0) {
-    if (isManual) alert('Semua data sudah tersinkron ke Google Sheets.');
-    updateSyncBadge();
-    return true;
-  }
-
-  const targetUrl = apiUrl();
-  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
-    if (isManual) {
-      alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nSilakan buka tab "Pengaturan" dan ikuti Panduan 1 Menit untuk memasang link Web App spreadsheet Google Anda.');
-    }
-    updateSyncBadge();
-    return false;
-  }
-
-  isSyncing = true;
-  updateSyncBadge();
-
-  try {
-    const res = await cloudCall({
-      action: 'saveData',
-      token: getToken() || 'offline_direct',
-      products: productData,
-      sales: salesData,
-      users: usersData
-    });
-
-    if (res && res.ok) {
-      outboxData = [];
-      salesData.forEach(s => { s.synced = true; });
-      saveLocal();
-      isSyncing = false;
-      updateSyncBadge();
-      return true;
-    } else {
-      isSyncing = false;
-      updateSyncBadge();
-      const errMsg = (res && res.error) || 'Gagal tersambung ke Google Sheets';
-      if (isManual) {
-        if (errMsg.includes('fetch')) {
-          alert('Gagal kirim ke Google Sheets (Failed to fetch):\n\nPenyebab: Akses Web App di Google Apps Script masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan", lalu coba klik Kirim lagi.');
-        } else {
-          alert('Gagal kirim ke Google Sheets: ' + errMsg);
-        }
-      }
-      return false;
-    }
-  } catch (err) {
-    isSyncing = false;
-    updateSyncBadge();
-    if (isManual) alert('Koneksi terputus: ' + err.message);
-    return false;
-  }
-}
-
-async function pullFromCloudManual() {
-  const targetUrl = apiUrl();
-  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
-    return alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nBuka tab Pengaturan dan ikuti Panduan 1 Menit.');
-  }
-  const ok = await pullFromCloud();
-  alert(ok ? 'Data barang terbaru berhasil diunduh dari Google Sheets.' : 'Gagal mengunduh data barang dari Google Sheets.');
-}
-
-async function pullFromCloud() {
-  if (!isNetworkOnline()) return false;
-  try {
-    const res = await cloudCall({ action: 'getData', token: getToken() || 'offline_direct' });
-    if (res && res.ok) {
-      if (Array.isArray(res.products) && res.products.length > 0) {
-        productData = res.products;
-      }
-      if (Array.isArray(res.users) && res.users.length > 0) {
-        usersData = res.users;
-      }
-      saveLocal();
-      renderAll();
-      return true;
-    }
-  } catch(e) {}
-  return false;
-}
-
-// Riwayat Transaksi
+// RIWAYAT TRANSAKSI PENJUALAN
 function renderTransactionList() {
   const el = document.getElementById('transactionListView');
+  const countBadge = document.getElementById('trxCountBadge');
+  if (countBadge) countBadge.textContent = salesData.length;
   if (!el) return;
+
   const q = (document.getElementById('searchTransaction') ? document.getElementById('searchTransaction').value : '').trim().toLowerCase();
   
   let list = [...salesData].reverse();
@@ -1104,14 +1758,14 @@ function renderTransactionList() {
   }
 
   if (!list.length) {
-    el.innerHTML = '<p style="padding:20px;text-align:center;color:#64748b">Belum ada transaksi</p>';
+    el.innerHTML = '<p style="padding:20px;text-align:center;color:var(--on-surface-variant)">Belum ada transaksi</p>';
     return;
   }
 
   el.innerHTML = `
     <table>
       <thead>
-        <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th></th></tr>
+        <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th>Struk</th></tr>
       </thead>
       <tbody>
         ${list.slice(0, 80).map(s => `
@@ -1119,10 +1773,10 @@ function renderTransactionList() {
             <td><b>${esc(s.id)}</b></td>
             <td>${esc(s.datetime || s.date)}</td>
             <td>${esc(s.cashierName || s.cashier || '-')}</td>
-            <td><b>Rp ${rupiah(s.amount)}</b> (${esc(s.payment)})</td>
-            <td>${s.synced ? '<span style="color:#15803d;font-weight:700">Tersinkron</span>' : '<span style="color:#b91c1c;font-weight:700">Tertunda</span>'}</td>
+            <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b> (${esc(s.payment)})</td>
+            <td>${s.synced ? '<span class="badge-tag badge-green">Tersinkron</span>' : '<span class="badge-tag badge-red">Tertunda</span>'}</td>
             <td>
-              <button class="btn-light" style="padding:6px 12px;font-size:13px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat Struk</button>
+              <button class="btn-light" style="padding:5px 10px;font-size:12px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
             </td>
           </tr>
         `).join('')}
@@ -1131,6 +1785,9 @@ function renderTransactionList() {
   `;
 }
 
+// ====================================================================
+// TAB 3: STOK BARANG
+// ====================================================================
 function openAddProductModal() {
   clearForm();
   const ft = document.getElementById('formTitle');
@@ -1147,7 +1804,6 @@ function closeProductModal() {
   clearForm();
 }
 
-// Master Barang
 function renderProductList() {
   const el = document.getElementById('productView');
   if (!el) return;
@@ -1158,7 +1814,7 @@ function renderProductList() {
   const list = productData.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase().includes(q));
 
   if (!list.length) {
-    el.innerHTML = '<div style="padding:32px 16px;text-align:center;color:#64748b"><p style="font-size:16px;font-weight:700">Barang tidak ditemukan</p><p style="font-size:13px;margin-top:4px">Klik tombol <b>+ Tambah Barang Baru</b> di atas untuk menambahkan barang.</p></div>';
+    el.innerHTML = '<div style="padding:32px 16px;text-align:center;color:var(--on-surface-variant)"><p style="font-size:15px;font-weight:700">Barang tidak ditemukan</p><p style="font-size:12px;margin-top:4px">Klik tombol <b>+ Tambah Barang Baru</b> di atas untuk menambahkan barang.</p></div>';
     return;
   }
 
@@ -1169,38 +1825,38 @@ function renderProductList() {
           <th style="min-width:180px">Nama Barang</th>
           <th style="min-width:120px">Harga Jual</th>
           <th style="min-width:110px">Sisa Stok</th>
-          <th style="width:130px;text-align:center">Pilihan</th>
+          <th style="width:140px;text-align:center">Pilihan</th>
         </tr>
       </thead>
       <tbody>
         ${list.map((p) => {
           const idx = productData.indexOf(p);
-          const isLow = Number(p.stock) <= Number(p.min || 0);
+          const isLow = Number(p.stock) <= Number(p.min || 2);
           const isZero = Number(p.stock) <= 0;
           return `
             <tr>
               <td>
-                <div style="font-weight:800;font-size:15px;color:#0f172a">${esc(p.name)}</div>
-                <div style="font-size:12px;color:#64748b;margin-top:2px">
-                  ${p.code ? `<span style="background:#f1f5f9;padding:1px 6px;border-radius:4px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
-                  ${p.cost > 0 ? `<span style="margin-left:6px;color:#94a3b8">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
+                <div style="font-weight:800;font-size:14px;color:#fff">${esc(p.name)}</div>
+                <div style="font-size:11px;color:var(--on-surface-variant);margin-top:2px">
+                  ${p.code ? `<span style="background:var(--surface-lowest);padding:1px 6px;border-radius:2px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
+                  ${p.cost > 0 ? `<span style="margin-left:6px;color:#8a9485">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
                 </div>
               </td>
-              <td>
-                <b style="font-size:16px;color:#1e3a8a">Rp ${rupiah(p.price)}</b>
+              <td class="price-cell">
+                <b style="font-size:15px;color:var(--primary)">Rp ${rupiah(p.price)}</b>
               </td>
               <td>
                 ${isZero
-                  ? '<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;background:#fee2e2;color:#b91c1c">HABIS</span>'
+                  ? '<span class="badge-tag badge-red">HABIS</span>'
                   : (isLow
-                    ? `<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#fef3c7;color:#b45309">${qtyText(p.stock, p.unit)} (Menipis)</span>`
-                    : `<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d">${qtyText(p.stock, p.unit)}</span>`
+                    ? `<span class="badge-tag badge-yellow">Sisa ${qtyText(p.stock, p.unit)}</span>`
+                    : `<span class="badge-tag badge-green">${qtyText(p.stock, p.unit)}</span>`
                   )
                 }
               </td>
               <td style="text-align:center">
-                <button class="btn-light" style="padding:6px 12px;font-size:13px;font-weight:700;border-radius:6px;margin-right:4px" onclick="editProduct(${idx})">Ubah</button>
-                <button class="btn-danger" style="padding:6px 10px;font-size:13px;font-weight:700;border-radius:6px" onclick="delProduct(${idx})">Hapus</button>
+                <button class="btn-light" style="padding:5px 10px;font-size:12px;margin-right:4px" onclick="editProduct(${idx})">Ubah</button>
+                <button class="btn-danger" style="padding:5px 10px;font-size:12px" onclick="delProduct(${idx})">Hapus</button>
               </td>
             </tr>
           `;
@@ -1217,7 +1873,7 @@ function saveItem() {
   const cost = Number((document.getElementById('itemCost') || {}).value || 0);
   const stock = Number((document.getElementById('itemStock') || {}).value || 0);
   const unit = (document.getElementById('itemUnit') || {}).value || 'PCS';
-  const min = Number((document.getElementById('itemMinStock') || {}).value || 0);
+  const min = Number((document.getElementById('itemMinStock') || {}).value || 2);
   const edit = document.getElementById('editIndex');
   const ei = edit && edit.value !== '' ? Number(edit.value) : -1;
 
@@ -1231,9 +1887,16 @@ function saveItem() {
   saveLocal();
   renderProductList();
   renderQuickGrid();
+  renderDashboard();
 
   if (isNetworkOnline()) {
-    cloudCall({ action: 'saveProducts', token: getToken(), products: productData });
+    cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
   }
 }
 
@@ -1275,60 +1938,21 @@ function delProduct(i) {
   saveLocal();
   renderProductList();
   renderQuickGrid();
+  renderDashboard();
   if (isNetworkOnline()) {
-    cloudCall({ action: 'saveProducts', token: getToken(), products: productData });
+    cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
   }
 }
 
-// Laporan
-function renderReport() {
-  const from = document.getElementById('dateFrom').value;
-  const to = document.getElementById('dateTo').value;
-  const rows = salesData.filter(s => { const d = s.date || ''; return (!from || d >= from) && (!to || d <= to); });
-  const omzet = rows.reduce((s, x) => s + Number(x.amount || 0), 0);
-  const profit = rows.reduce((s, x) => s + Number(x.profit || 0), 0);
-  const el = document.getElementById('reportView');
-
-  el.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
-      <div style="background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #cbd5e1;text-align:center">
-        <div style="font-size:12px;color:#64748b">Jumlah Transaksi</div>
-        <div style="font-size:22px;font-weight:800;color:#0f172a">${rows.length}</div>
-      </div>
-      <div style="background:#eff6ff;padding:14px;border-radius:8px;border:1px solid #bfdbfe;text-align:center">
-        <div style="font-size:12px;color:#1e40af">Total Omzet</div>
-        <div style="font-size:22px;font-weight:800;color:#1e3a8a">Rp ${rupiah(omzet)}</div>
-      </div>
-      <div style="background:#f0fdf4;padding:14px;border-radius:8px;border:1px solid #bbf7d0;text-align:center">
-        <div style="font-size:12px;color:#166534">Estimasi Laba</div>
-        <div style="font-size:22px;font-weight:800;color:#15803d">Rp ${rupiah(profit)}</div>
-      </div>
-    </div>
-    ${rows.length ? `
-      <table>
-        <thead>
-          <tr><th>Waktu</th><th>Kasir</th><th>Bayar</th><th>Total</th><th>Laba</th></tr>
-        </thead>
-        <tbody>
-          ${rows.map(s => `<tr><td>${esc(s.datetime || s.date)}</td><td>${esc(s.cashierName || '-')}</td><td>${esc(s.payment)}</td><td><b>Rp ${rupiah(s.amount)}</b></td><td>Rp ${rupiah(s.profit)}</td></tr>`).join('')}
-        </tbody>
-      </table>
-    ` : '<p style="padding:16px;text-align:center;color:#64748b">Tidak ada data transaksi pada tanggal ini.</p>'}
-  `;
-}
-function todayReport() { const t = dateKey(); document.getElementById('dateFrom').value = t; document.getElementById('dateTo').value = t; renderReport(); }
-function clearSales() {
-  if (confirm('Hapus seluruh riwayat transaksi di tablet? Data yang sudah tersinkron ke Google Sheets tetap aman.')) {
-    salesData = [];
-    outboxData = [];
-    saveLocal();
-    renderReport();
-    renderTransactionList();
-    updateSyncBadge();
-  }
-}
-
-// Pengaturan
+// ====================================================================
+// TAB 4: PENGATURAN (AKUN, SPREADSHEET, PRINTER, TOKO)
+// ====================================================================
 function renderPengaturan() {
   const el = document.getElementById('webhookUrl');
   if (el && !el.value) el.value = apiUrl();
@@ -1340,55 +1964,10 @@ function renderPengaturan() {
 
   renderUserList();
   updateSyncBadge();
+  checkAutoPrint();
 }
 
-async function saveWebhookUrl() {
-  const el = document.getElementById('webhookUrl');
-  const u = (el ? el.value : '').trim();
-  if (!u) return alert('Silakan masukkan alamat Web App Google Sheets');
-  if (!u.startsWith('https://script.google.com/macros/s/')) {
-    return alert('Alamat Web App tidak valid.\n\nHarus diawali dengan:\nhttps://script.google.com/macros/s/.../exec');
-  }
-
-  localStorage.setItem(KEYS.webhook, u);
-  try { if (hasCloud()) AndroidCloud.setApiUrl(u); } catch(e) {}
-  
-  showMessage('webhookMsg', 'Menghubungkan ke Google Sheets...', 'ok');
-  try {
-    const res = await cloudCall({ action: 'ping' });
-    if (res && res.ok) {
-      alert('BERHASIL TERSAMBUNG!\n\nGoogle Spreadsheet Anda sudah aktif dan siap menerima data penjualan.');
-      updateSyncBadge();
-      if (outboxData.length > 0) {
-        if (confirm('Ada ' + outboxData.length + ' transaksi yang belum terkirim. Kirim sekarang ke Google Sheets?')) {
-          syncOutbox(true);
-        }
-      }
-    } else {
-      const err = (res && res.error) || '';
-      if (err.includes('fetch')) {
-        alert('Alamat tersimpan, namun belum dapat tersambung (Failed to fetch):\n\nPenyebab: Pada deployment Google Apps Script, opsi akses masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik menu "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan" (Deploy), lalu klik lagi tombol Simpan & Tes Koneksi.');
-      } else {
-        alert('Alamat tersimpan, namun belum dapat tersambung:\n' + (err || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
-      }
-    }
-  } catch (err) {
-    alert('Alamat tersimpan, namun pengujian koneksi gagal: ' + err.message);
-  }
-}
-
-function saveStoreSettings() {
-  storeSettings = {
-    name: (document.getElementById('storeName').value || 'Kasirku').trim(),
-    address: (document.getElementById('storeAddress').value || '').trim(),
-    phone: (document.getElementById('storePhone').value || '').trim(),
-    footer: (document.getElementById('storeFooter').value || 'TERIMA KASIH ATAS KUNJUNGAN ANDA').trim()
-  };
-  saveLocal();
-  alert('Pengaturan toko berhasil disimpan.');
-}
-
-// User Kasir
+// 1. Akun & Kasir CRUD
 function renderUserList() {
   const el = document.getElementById('userList');
   if (!el) return;
@@ -1404,16 +1983,16 @@ function renderUserList() {
             <td>${esc(u.name || u.nama)}</td>
             <td>${esc(u.role)}</td>
             <td>
-              <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:12px;font-weight:700;background:${u.aktif !== false ? '#dcfce7;color:#15803d' : '#fee2e2;color:#b91c1c'}">
+              <span class="badge-tag ${u.aktif !== false ? 'badge-green' : 'badge-red'}">
                 ${u.aktif !== false ? 'Aktif' : 'Nonaktif'}
               </span>
             </td>
             <td style="text-align:center">
-              ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:12px;color:#64748b">(Akun Anda)</span>' : `
-                <button class="btn-light" style="padding:4px 8px;font-size:12px;margin-right:4px" onclick="toggleUser(${i})">
+              ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--on-surface-variant)">(Akun Anda)</span>' : `
+                <button class="btn-light" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
                   ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
                 </button>
-                <button class="btn-danger" style="padding:4px 8px;font-size:12px" onclick="deleteUser(${i})">
+                <button class="btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteUser(${i})">
                   Hapus
                 </button>
               `}
@@ -1490,10 +2069,161 @@ function deleteUser(i) {
   }
 }
 
-// Backup & Restore File Manual
+// 2. Google Sheets
+async function saveWebhookUrl() {
+  const el = document.getElementById('webhookUrl');
+  const u = (el ? el.value : '').trim();
+  if (!u) return alert('Silakan masukkan alamat Web App Google Sheets');
+  if (!u.startsWith('https://script.google.com/macros/s/')) {
+    return alert('Alamat Web App tidak valid.\n\nHarus diawali dengan:\nhttps://script.google.com/macros/s/.../exec');
+  }
+
+  localStorage.setItem(KEYS.webhook, u);
+  try { if (hasCloud()) AndroidCloud.setApiUrl(u); } catch(e) {}
+  
+  showMessage('webhookMsg', 'Menghubungkan ke Google Sheets...', 'ok');
+  try {
+    const res = await cloudCall({ action: 'ping' });
+    if (res && res.ok) {
+      alert('BERHASIL TERSAMBUNG!\n\nGoogle Spreadsheet Anda sudah aktif dan siap menerima data penjualan.');
+      updateSyncBadge();
+      renderDashboard();
+      if (outboxData.length > 0) {
+        if (confirm('Ada ' + outboxData.length + ' transaksi yang belum terkirim. Kirim sekarang ke Google Sheets?')) {
+          syncOutbox(true);
+        }
+      }
+    } else {
+      const err = (res && res.error) || '';
+      if (err.includes('fetch')) {
+        alert('Alamat tersimpan, namun belum dapat tersambung (Failed to fetch):\n\nPenyebab: Pada deployment Google Apps Script, opsi akses masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik menu "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan" (Deploy), lalu klik lagi tombol Simpan & Tes Koneksi.');
+      } else {
+        alert('Alamat tersimpan, namun belum dapat tersambung:\n' + (err || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
+      }
+    }
+  } catch (err) {
+    alert('Alamat tersimpan, namun pengujian koneksi gagal: ' + err.message);
+  }
+}
+
+async function triggerAutoSync() {
+  if (isSyncing || outboxData.length === 0) return;
+  if (!isNetworkOnline()) { updateSyncBadge(); return; }
+  syncOutbox();
+}
+
+async function triggerManualSync() {
+  if (isSyncing) return alert('Sedang menyinkronkan data...');
+  const ok = await syncOutbox(true);
+  if (ok) {
+    await pullFromCloud();
+    renderAll();
+    alert('Data penjualan, produk, dan pengguna berhasil dikirim ke Google Sheets.');
+  }
+}
+
+async function syncOutbox(isManual = false) {
+  if (isSyncing) return false;
+  if (outboxData.length === 0) {
+    if (isManual) alert('Semua data sudah tersinkron ke Google Sheets.');
+    updateSyncBadge();
+    return true;
+  }
+
+  const targetUrl = apiUrl();
+  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
+    if (isManual) {
+      alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nSilakan buka tab "Pengaturan" dan ikuti Panduan 1 Menit untuk memasang link Web App spreadsheet Google Anda.');
+    }
+    updateSyncBadge();
+    return false;
+  }
+
+  isSyncing = true;
+  updateSyncBadge();
+
+  try {
+    const res = await cloudCall({
+      action: 'saveData',
+      token: getToken() || 'offline_direct',
+      products: productData,
+      sales: salesData,
+      users: usersData
+    });
+
+    if (res && res.ok) {
+      outboxData = [];
+      salesData.forEach(s => { s.synced = true; });
+      saveLocal();
+      isSyncing = false;
+      updateSyncBadge();
+      renderDashboard();
+      return true;
+    } else {
+      isSyncing = false;
+      updateSyncBadge();
+      const errMsg = (res && res.error) || 'Gagal tersambung ke Google Sheets';
+      if (isManual) {
+        if (errMsg.includes('fetch')) {
+          alert('Gagal kirim ke Google Sheets (Failed to fetch):\n\nPenyebab: Akses Web App di Google Apps Script masih tersetting ke "Hanya saya" (Only myself).\n\nSolusi Mudah:\n1. Buka tab Apps Script Anda di browser.\n2. Klik "Terapkan" (Deploy) di kanan atas > "Kelola deployment".\n3. Klik ikon pensil (Edit).\n4. Ubah "Siapa yang memiliki akses" menjadi "Siapa saja" (Anyone).\n5. Klik "Terapkan", lalu coba klik Kirim lagi.');
+        } else {
+          alert('Gagal kirim ke Google Sheets: ' + errMsg);
+        }
+      }
+      return false;
+    }
+  } catch (err) {
+    isSyncing = false;
+    updateSyncBadge();
+    if (isManual) alert('Koneksi terputus: ' + err.message);
+    return false;
+  }
+}
+
+async function pullFromCloudManual() {
+  const targetUrl = apiUrl();
+  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
+    return alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nBuka tab Pengaturan dan ikuti Panduan 1 Menit.');
+  }
+  const ok = await pullFromCloud();
+  alert(ok ? 'Data berhasil diunduh dari Google Sheets.' : 'Gagal mengunduh data dari Google Sheets.');
+}
+
+async function pullFromCloud() {
+  if (!isNetworkOnline()) return false;
+  try {
+    const res = await cloudCall({ action: 'getData', token: getToken() || 'offline_direct' });
+    if (res && res.ok) {
+      if (Array.isArray(res.products) && res.products.length > 0) {
+        productData = res.products;
+      }
+      if (Array.isArray(res.users) && res.users.length > 0) {
+        usersData = res.users;
+      }
+      saveLocal();
+      renderAll();
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// 3. Toko & Struk
+function saveStoreSettings() {
+  storeSettings = {
+    name: (document.getElementById('storeName').value || 'Kasirku').trim(),
+    address: (document.getElementById('storeAddress').value || '').trim(),
+    phone: (document.getElementById('storePhone').value || '').trim(),
+    footer: (document.getElementById('storeFooter').value || 'TERIMA KASIH ATAS KUNJUNGAN ANDA').trim()
+  };
+  saveLocal();
+  alert('Pengaturan toko berhasil disimpan.');
+}
+
+// 4. Backup & Restore File Manual
 function backupData() {
   const data = {
-    version: '3.2',
+    version: '4.0',
     app: 'Kasirku',
     createdAt: new Date().toISOString(),
     store: storeSettings,
@@ -1501,223 +2231,234 @@ function backupData() {
     sales: salesData,
     users: usersData
   };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const str = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'cadangan-kasirku-' + dateKey() + '.json';
+  a.setAttribute('href', str);
+  a.setAttribute('download', 'cadangan_kasirku_' + dateKey() + '.json');
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(a.href);
+  a.remove();
 }
 
-function restoreData(e) {
-  const file = e.target.files[0];
+function restoreData(event) {
+  const file = event.target.files && event.target.files[0];
   if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
+  const reader = new FileReader();
+  reader.onload = function(e) {
     try {
-      const d = JSON.parse(r.result);
-      if (!Array.isArray(d.products) || !Array.isArray(d.sales)) throw Error();
-      if (!confirm('Pulihkan data dari file ini? Data saat ini akan diganti.')) return;
-      productData = d.products;
-      salesData = d.sales;
-      if (d.store) storeSettings = d.store;
-      if (Array.isArray(d.users)) usersData = d.users;
-      saveLocal();
-      alert('Data berhasil dipulihkan.');
-      renderAll();
-    } catch(x) {
-      alert('Format file cadangan tidak cocok.');
+      const data = JSON.parse(e.target.result);
+      if (!data || !Array.isArray(data.products)) throw new Error('Format file tidak sesuai');
+      if (confirm('Pulihkan data dari file cadangan ini? Data saat ini akan digantikan.')) {
+        productData = data.products || productData;
+        salesData = data.sales || salesData;
+        if (data.users) usersData = data.users;
+        if (data.store) storeSettings = data.store;
+        saveLocal();
+        renderAll();
+        alert('Data berhasil dipulihkan!');
+      }
+    } catch(err) {
+      alert('Gagal membaca file cadangan: ' + err.message);
     }
   };
-  r.readAsText(file);
-  e.target.value = '';
+  reader.readAsText(file);
 }
 
-// Printer Bluetooth
+// 5. Printer Bluetooth
 function refreshPrinters() {
   const sel = document.getElementById('printerSelect');
   if (!sel) return;
-  sel.innerHTML = '<option value="">Pilih printer Bluetooth...</option>';
+  sel.innerHTML = '<option value="">Pilih printer...</option>';
+
   if (!window.AndroidPrinter) {
-    document.getElementById('printerStatus').textContent = 'Status: Fitur Bluetooth aktif di aplikasi Android (APK)';
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'Fitur printer aktif di aplikasi Android';
+    sel.appendChild(opt);
     return;
   }
+
   try {
     const list = JSON.parse(AndroidPrinter.pairedDevices() || '[]');
-    list.forEach(d => {
-      const o = document.createElement('option');
-      o.value = d.address;
-      o.textContent = (d.name || 'Printer') + ' (' + d.address + ')';
-      sel.appendChild(o);
+    if (!list.length) {
+      sel.innerHTML = '<option value="">Tidak ada printer yang terpasang</option>';
+      return;
+    }
+    list.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.address;
+      opt.textContent = p.name + ' (' + p.address + ')';
+      sel.appendChild(opt);
     });
-    document.getElementById('printerStatus').textContent = 'Status: ' + (AndroidPrinter.isConnected() === 'true' ? 'Terhubung' : 'Belum terhubung');
-  } catch(e) {
-    document.getElementById('printerStatus').textContent = 'Status: ' + e.message;
-  }
+  } catch(e) {}
 }
 
 function connectPrinter() {
-  const addr = document.getElementById('printerSelect').value;
+  const sel = document.getElementById('printerSelect');
+  const addr = sel ? sel.value : '';
   if (!addr) return alert('Pilih printer terlebih dahulu.');
-  const r = AndroidPrinter.connect(addr);
-  document.getElementById('printerStatus').textContent = 'Status: ' + (r === 'OK' ? 'Terhubung' : r);
+  if (!window.AndroidPrinter) return alert('Fitur printer bluetooth berjalan di tablet/HP Android.');
+
+  const res = AndroidPrinter.connect(addr);
+  if (res === 'true') {
+    document.getElementById('printerStatus').textContent = 'Status: Terhubung ke ' + addr;
+    document.getElementById('printerStatus').style.borderLeftColor = 'var(--primary)';
+    localStorage.setItem('kasir_printer_addr_v1', addr);
+    alert('Printer berhasil terhubung!');
+  } else {
+    document.getElementById('printerStatus').textContent = 'Status: Gagal menghubungkan';
+    document.getElementById('printerStatus').style.borderLeftColor = 'var(--error)';
+    alert('Gagal menghubungkan printer. Pastikan printer hidup dan Bluetooth aktif.');
+  }
 }
 
 function disconnectPrinter() {
   if (window.AndroidPrinter) AndroidPrinter.disconnect();
-  document.getElementById('printerStatus').textContent = 'Status: Belum terhubung';
+  document.getElementById('printerStatus').textContent = 'Status: Terputus';
+  document.getElementById('printerStatus').style.borderLeftColor = 'var(--secondary)';
+  localStorage.removeItem('kasir_printer_addr_v1');
 }
 
 function saveAutoPrint() {
-  localStorage.setItem('kasir_auto_print_v1', document.getElementById('autoPrint').checked ? '1' : '0');
+  const chk = document.getElementById('autoPrint');
+  localStorage.setItem('kasir_auto_print_v1', chk && chk.checked ? '1' : '0');
 }
 
-function buildEscPos(trx) {
-  const W = 32;
-  const line = s => String(s || '').slice(0, W) + '\n';
-  const center = s => {
-    s = String(s || '');
-    const p = Math.max(0, Math.floor((W - s.length) / 2));
-    return ' '.repeat(p) + s + '\n';
-  };
-  const row2 = (left, right) => {
-    left = String(left || '');
-    right = String(right || '');
-    const spaces = Math.max(1, W - left.length - right.length);
-    return left + ' '.repeat(spaces) + right + '\n';
+function checkAutoPrint() {
+  const chk = document.getElementById('autoPrint');
+  if (chk) chk.checked = localStorage.getItem('kasir_auto_print_v1') === '1';
+}
+
+function formatReceiptESC(trx) {
+  const w = 32;
+  const line = '-'.repeat(w);
+  const pad = (s, n) => { s = String(s); return s.length >= n ? s.slice(0,n) : s + ' '.repeat(n - s.length); };
+  const rpad = (s, n) => { s = String(s); return s.length >= n ? s.slice(0,n) : ' '.repeat(n - s.length) + s; };
+  const twoCol = (a, b) => {
+    b = String(b);
+    const leftW = Math.max(0, w - b.length);
+    return pad(a, leftW) + b;
   };
 
-  let t = '';
-  t += center(storeSettings.name || 'KASIRKU');
-  if (storeSettings.address) t += center(storeSettings.address);
-  if (storeSettings.phone) t += center('Telp: ' + storeSettings.phone);
-  t += line('-'.repeat(W));
-  t += row2('No: ' + (trx.id || '').slice(-10), trx.datetime || '');
-  t += line('Kasir: ' + (trx.cashierName || trx.cashier || ''));
-  t += line('-'.repeat(W));
+  const center = (s) => {
+    s = String(s).trim();
+    if (s.length >= w) return s;
+    const l = Math.floor((w - s.length) / 2);
+    return ' '.repeat(l) + s;
+  };
 
-  (trx.items || []).forEach(it => {
-    t += line(it.name);
-    t += row2('  ' + qtyText(it.qty, it.unit) + ' x ' + rupiah(it.price), rupiah(it.price * it.qty));
+  const out = [];
+  out.push(center((storeSettings.name || 'KASIRKU').toUpperCase()));
+  if (storeSettings.address) out.push(center(storeSettings.address));
+  if (storeSettings.phone) out.push(center('Telp: ' + storeSettings.phone));
+  out.push(line);
+  out.push(twoCol('No: ' + trx.id, ''));
+  out.push(twoCol('Wkt: ' + (trx.datetime || trx.date), ''));
+  out.push(twoCol('Kasir: ' + (trx.cashierName || trx.cashier), ''));
+  out.push(line);
+
+  trx.items.forEach(it => {
+    out.push(it.name);
+    const qtyStr = it.qty + ' ' + (it.unit || 'PCS') + ' x ' + rupiah(it.price);
+    const subStr = rupiah(it.price * it.qty);
+    out.push(twoCol('  ' + qtyStr, subStr));
   });
 
-  t += line('-'.repeat(W));
-  t += row2('TOTAL', 'Rp ' + rupiah(trx.amount));
-  t += row2('Metode', trx.payment || 'Tunai');
-  if (trx.cashReceived != null) t += row2('Tunai', 'Rp ' + rupiah(trx.cashReceived));
-  if (trx.change != null) t += row2('Kembali', 'Rp ' + rupiah(trx.change));
-  t += line('-'.repeat(W));
-  t += center(storeSettings.footer || 'TERIMA KASIH ATAS KUNJUNGAN ANDA');
-  t += '\n\n\n';
-  return t;
-}
+  out.push(line);
+  out.push(twoCol('TOTAL:', 'Rp ' + rupiah(trx.amount)));
+  out.push(twoCol('Bayar (' + trx.payment + '):', trx.cashReceived ? ('Rp ' + rupiah(trx.cashReceived)) : 'PAS'));
+  if (trx.change) out.push(twoCol('Kembali:', 'Rp ' + rupiah(trx.change)));
+  out.push(line);
+  out.push(center(storeSettings.footer || 'TERIMA KASIH ATAS KUNJUNGAN ANDA'));
+  out.push('');
+  out.push('');
+  out.push('');
 
-function toBase64Utf8(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin);
-}
-
-function printReceiptDirectFor(trx) {
-  if (!window.AndroidPrinter || AndroidPrinter.isConnected() !== 'true') return alert('Printer belum tersambung via Bluetooth.');
-  const raw = buildEscPos(trx);
-  const r = AndroidPrinter.printBase64(toBase64Utf8(raw));
-  if (r !== 'OK') alert(r);
-}
-
-function printReceiptDirect() { if (lastReceipt) printReceiptDirectFor(lastReceipt); else alert('Belum ada struk.'); }
-function printLastReceiptDirect() { printReceiptDirect(); }
-
-function testDirectPrinter() {
-  printReceiptDirectFor({
-    id: 'TES-' + Date.now(),
-    datetime: new Date().toLocaleString('id-ID'),
-    amount: 15000,
-    cashReceived: 20000,
-    change: 5000,
-    payment: 'Tunai',
-    items: [{ name: 'TES CETAK PRINTER', qty: 1, price: 15000, unit: 'PCS' }],
-    cashierName: currentUser ? currentUser.name : 'Admin'
-  });
+  return out.join('\n');
 }
 
 function showReceipt(trx) {
   lastReceipt = trx;
-  const el = document.getElementById('printArea');
-  el.innerHTML = `
-    <div style="font-family:monospace;font-size:12px;width:58mm;max-width:100%;color:#000">
-      <div style="text-align:center;font-weight:bold;font-size:14px">${esc(storeSettings.name || 'KASIRKU')}</div>
-      ${storeSettings.address ? `<div style="text-align:center">${esc(storeSettings.address)}</div>` : ''}
-      ${storeSettings.phone ? `<div style="text-align:center">Telp: ${esc(storeSettings.phone)}</div>` : ''}
-      <hr style="border-top:1px dashed #000;margin:6px 0">
-      <div>No: <b>${esc(trx.id)}</b></div>
-      <div>Waktu: ${esc(trx.datetime || '')}</div>
-      <div>Kasir: ${esc(trx.cashierName || trx.cashier || '')}</div>
-      <hr style="border-top:1px dashed #000;margin:6px 0">
-      ${(trx.items || []).map(it => `
-        <div style="margin-bottom:4px">
-          <div><b>${esc(it.name)}</b></div>
-          <div style="display:flex;justify-content:space-between">
-            <span>${qtyText(it.qty, it.unit)} x ${rupiah(it.price)}</span>
-            <span>Rp ${rupiah(it.price * it.qty)}</span>
-          </div>
-        </div>
-      `).join('')}
-      <hr style="border-top:1px dashed #000;margin:6px 0">
-      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:bold">
-        <span>TOTAL:</span>
-        <span>Rp ${rupiah(trx.amount)}</span>
-      </div>
-      <div>Bayar: ${esc(trx.payment || 'Tunai')}</div>
-      ${trx.cashReceived != null ? `<div>Tunai: Rp ${rupiah(trx.cashReceived)}</div>` : ''}
-      ${trx.change != null ? `<div>Kembali: Rp ${rupiah(trx.change)}</div>` : ''}
-      <hr style="border-top:1px dashed #000;margin:6px 0">
-      <div style="text-align:center;font-size:11px">${esc(storeSettings.footer || 'TERIMA KASIH')}</div>
-    </div>
-  `;
-  document.getElementById('receiptModal').classList.remove('hidden');
+  const p = document.getElementById('printArea');
+  if (!p) return;
+  const lines = formatReceiptESC(trx).split('\n');
+  p.innerHTML = '<pre style="margin:0;font-family:\'Courier New\',monospace;font-size:12px;line-height:1.25;color:#000">' + lines.map(esc).join('\n') + '</pre>';
+  const m = document.getElementById('receiptModal');
+  if (m) m.classList.remove('hidden');
 }
 
-function closeReceipt() { document.getElementById('receiptModal').classList.add('hidden'); }
+function closeReceipt() {
+  const m = document.getElementById('receiptModal');
+  if (m) m.classList.add('hidden');
+}
+
 function printReceipt() { window.print(); }
 
+function printReceiptDirect() {
+  if (!lastReceipt) return alert('Tidak ada transaksi.');
+  printReceiptDirectFor(lastReceipt);
+}
+
+function printLastReceiptDirect() {
+  if (!lastReceipt) {
+    if (salesData.length) lastReceipt = salesData[salesData.length - 1];
+    else return alert('Belum ada transaksi.');
+  }
+  printReceiptDirectFor(lastReceipt);
+}
+
+function printReceiptDirectFor(trx) {
+  if (!window.AndroidPrinter) {
+    return alert('Fitur cetak langsung ke printer Bluetooth berjalan di aplikasi Android.');
+  }
+  const text = formatReceiptESC(trx);
+  try {
+    const rawBytes = [];
+    rawBytes.push(0x1B, 0x40); // ESC @
+    rawBytes.push(0x1B, 0x21, 0x00); // normal font
+    for (let i = 0; i < text.length; i++) {
+      rawBytes.push(text.charCodeAt(i) & 0xFF);
+    }
+    rawBytes.push(0x1D, 0x56, 0x42, 0x00); // Cut / feed
+
+    const binStr = rawBytes.map(b => String.fromCharCode(b)).join('');
+    const b64 = btoa(binStr);
+    AndroidPrinter.printBase64(b64);
+  } catch(e) {
+    alert('Gagal mengirim ke printer: ' + e.message);
+  }
+}
+
+function testDirectPrinter() {
+  const dummy = {
+    id: 'TES-PRINTER',
+    date: dateKey(),
+    datetime: new Date().toLocaleString('id-ID'),
+    payment: 'TUNAI',
+    amount: 15000,
+    cashReceived: 20000,
+    change: 5000,
+    cashier: 'admin',
+    cashierName: 'Pemilik Toko',
+    items: [{ name: 'Kopi Susu Panas', qty: 1, unit: 'Gelas', price: 15000 }]
+  };
+  printReceiptDirectFor(dummy);
+}
+
+// Inisialisasi Seluruh Tampilan
 function renderAll() {
+  renderDashboard();
   renderQuickGrid();
   renderCart();
   renderProductList();
   renderTransactionList();
-  renderReport();
   renderPengaturan();
-  updateSyncBadge();
 }
 
-// Inisialisasi
+window.addEventListener('online', () => { updateSyncBadge(); triggerAutoSync(); renderDashboard(); });
+window.addEventListener('offline', () => { updateSyncBadge(); renderDashboard(); });
+
 loadLocal();
-
-const apEl = document.getElementById('autoPrint');
-if (apEl) apEl.checked = localStorage.getItem('kasir_auto_print_v1') === '1';
-const dfEl = document.getElementById('dateFrom');
-if (dfEl) dfEl.value = dateKey();
-const dtEl = document.getElementById('dateTo');
-if (dtEl) dtEl.value = dateKey();
-
-const lpEl = document.getElementById('loginPass');
-if (lpEl) lpEl.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-const luEl = document.getElementById('loginUser');
-if (luEl) luEl.addEventListener('keydown', e => { if (e.key === 'Enter') { const p = document.getElementById('loginPass'); if (p) p.focus(); } });
-const scEl = document.getElementById('scanInput');
-if (scEl) scEl.addEventListener('keydown', e => { if (e.key === 'Enter') findBarcode(); });
-
-window.addEventListener('online', () => { updateSyncBadge(); triggerAutoSync(); });
-window.addEventListener('offline', () => { updateSyncBadge(); });
-
-setInterval(() => {
-  if (outboxData.length > 0 && isNetworkOnline()) {
-    triggerAutoSync();
-  }
-}, 60000);
-
 checkSession();
 </script>
 </body>
