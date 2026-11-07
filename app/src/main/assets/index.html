@@ -1088,18 +1088,24 @@ td {
               </select>
 
               <div id="cashBox">
-                <label>Uang Tunai Diterima</label>
-                <input id="cashReceived" type="number" min="0" placeholder="0" oninput="renderChange()">
-                <div class="quick-cash">
+                <input type="hidden" id="cashReceived" value="0">
+                <div class="quick-cash" style="margin-top:10px">
                   <button type="button" onclick="setCashExact()">Uang Pas</button>
                   <button type="button" onclick="addCash(10000)">+10k</button>
                   <button type="button" onclick="addCash(20000)">+20k</button>
                   <button type="button" onclick="addCash(50000)">+50k</button>
                   <button type="button" onclick="addCash(100000)">+100k</button>
+                  <button type="button" style="flex:0 0 32px;min-width:32px;background:#fef2f2 !important;color:#dc2626 !important;border-color:#fca5a5 !important" title="Reset Uang Tunai" onclick="resetCash()">C</button>
                 </div>
                 <div class="change-box">
-                  <span class="change-label">Kembalian:</span>
-                  <span class="change-amount">Rp <span id="changeView">0</span></span>
+                  <div>
+                    <span style="font-size:11px;color:var(--text-muted);display:block">Uang Diterima:</span>
+                    <b style="font-size:14px;color:var(--text-main)">Rp <span id="cashDisplay">0</span></b>
+                  </div>
+                  <div style="text-align:right">
+                    <span class="change-label">Kembalian:</span>
+                    <div class="change-amount">Rp <span id="changeView">0</span></div>
+                  </div>
                 </div>
               </div>
 
@@ -2016,6 +2022,7 @@ function changeCartQty(i, delta) {
 function clearCart() {
   if (!cartData.length) return;
   cartData = [];
+  resetCash();
   renderCart();
 }
 
@@ -2024,7 +2031,7 @@ function renderCart() {
   if (!cartData.length) {
     el.innerHTML = '<p style="text-align:center;padding:24px;color:var(--on-surface-variant)">Keranjang belanja kosong</p>';
     document.getElementById('totalView').textContent = '0';
-    renderChange();
+    resetCash();
     return;
   }
 
@@ -2078,21 +2085,42 @@ function removeCart(i) {
 
 function renderChange() {
   const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
-  const cash = Number(document.getElementById('cashReceived').value || 0);
-  document.getElementById('changeView').textContent = rupiah(Math.max(0, cash - total));
-  document.getElementById('cashBox').style.display = document.getElementById('paymentSelect').value === 'Tunai' ? 'block' : 'none';
+  const cr = document.getElementById('cashReceived');
+  const cash = Number((cr ? cr.value : 0) || 0);
+
+  const disp = document.getElementById('cashDisplay');
+  if (disp) disp.textContent = rupiah(cash);
+
+  const diff = cash > 0 ? (cash - total) : 0;
+  const chView = document.getElementById('changeView');
+  if (chView) chView.textContent = rupiah(Math.max(0, diff));
+
+  const cb = document.getElementById('cashBox');
+  const ps = document.getElementById('paymentSelect');
+  if (cb && ps) {
+    cb.style.display = ps.value === 'Tunai' ? 'block' : 'none';
+  }
 }
-document.getElementById('paymentSelect').addEventListener('change', renderChange);
+const pSel = document.getElementById('paymentSelect');
+if (pSel) pSel.addEventListener('change', renderChange);
 
 function setCashExact() {
   const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
-  document.getElementById('cashReceived').value = total;
+  const cr = document.getElementById('cashReceived');
+  if (cr) cr.value = total;
   renderChange();
 }
 
 function addCash(amount) {
-  const current = Number(document.getElementById('cashReceived').value || 0);
-  document.getElementById('cashReceived').value = current + amount;
+  const cr = document.getElementById('cashReceived');
+  const current = Number((cr ? cr.value : 0) || 0);
+  if (cr) cr.value = current + amount;
+  renderChange();
+}
+
+function resetCash() {
+  const cr = document.getElementById('cashReceived');
+  if (cr) cr.value = 0;
   renderChange();
 }
 
@@ -2109,11 +2137,17 @@ async function checkout() {
 
   const amount = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
   const profit = Math.round(cartData.reduce((s, c) => s + (c.price - (c.cost || 0)) * c.qty, 0));
-  const isTunai = document.getElementById('paymentSelect').value === 'Tunai';
-  const cash = Number(document.getElementById('cashReceived').value || 0);
+  const ps = document.getElementById('paymentSelect');
+  const isTunai = ps ? (ps.value === 'Tunai') : true;
+  let cash = Number(document.getElementById('cashReceived').value || 0);
+
+  // Jika kasir langsung klik bayar tanpa klik tombol nominal (masih 0), otomatis anggap UANG PAS!
+  if (isTunai && cash === 0) {
+    cash = amount;
+  }
 
   if (isTunai && cash < amount) {
-    return alert('Uang tunai kurang dari total tagihan.');
+    return alert('Uang tunai diterima (Rp ' + rupiah(cash) + ') kurang dari total tagihan (Rp ' + rupiah(amount) + ').\nSilakan klik tombol Uang Pas atau nominal (+10k, +20k, dll).');
   }
 
   // 1. Kurangi stok lokal
@@ -2129,11 +2163,11 @@ async function checkout() {
     id: trxId,
     date: dateKey(now),
     datetime: now.toLocaleString('id-ID'),
-    payment: document.getElementById('paymentSelect').value,
+    payment: ps ? ps.value : 'Tunai',
     amount: amount,
     profit: profit,
     cashReceived: isTunai ? cash : null,
-    change: isTunai ? (cash - amount) : null,
+    change: isTunai ? Math.max(0, cash - amount) : null,
     cashier: currentUser ? currentUser.id : 'kasir',
     cashierName: currentUser ? (currentUser.name || currentUser.id) : 'Kasir',
     items: cartData.map(x => ({ ...x })),
@@ -2146,7 +2180,7 @@ async function checkout() {
 
   playSuccessSound();
   cartData = [];
-  document.getElementById('cashReceived').value = '';
+  resetCash();
   renderCart();
   renderQuickGrid();
   updateSyncBadge();
