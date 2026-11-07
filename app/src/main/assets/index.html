@@ -291,10 +291,23 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
         </p>
         <label>Alamat Web App Google (Apps Script)</label>
         <input id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <div id="webhookMsg" class="msg"></div>
         <div class="row">
           <button class="btn-success" onclick="triggerManualSync()">Kirim Data ke Google Sheets</button>
           <button class="btn-secondary" onclick="pullFromCloudManual()">Tarik Data Barang Terbaru</button>
-          <button class="btn-light" onclick="saveWebhookUrl()">Simpan Alamat</button>
+          <button class="btn-primary" onclick="saveWebhookUrl()">Simpan & Tes Koneksi</button>
+        </div>
+
+        <div style="margin-top:16px;background:#f8fafc;padding:14px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px;color:#334155">
+          <div style="font-weight:800;color:#1e3a8a;font-size:14px;margin-bottom:6px">📋 Panduan 1 Menit Menghubungkan Google Spreadsheet:</div>
+          <ol style="margin-left:18px;line-height:1.6">
+            <li>Buka browser Google Chrome di laptop, lalu kunjungi: <a href="https://sheets.new" target="_blank" style="color:#1e3a8a;font-weight:700">sheets.new</a> untuk membuat spreadsheet baru.</li>
+            <li>Di spreadsheet Anda, klik menu atas: <b>Ekstensi (Extensions)</b> &gt; <b>Apps Script</b>.</li>
+            <li>Hapus semua teks di sana, lalu salin seluruh isi file <b>Kasir-Warung-Apps-Script.js</b> (ada di folder proyek ini) dan tempel di sana.</li>
+            <li>Klik tombol biru <b>Terapkan (Deploy)</b> di kanan atas &gt; <b>Deployment baru</b>.</li>
+            <li>Pilih jenis <b>Aplikasi Web</b>, ubah akses ke: <b>Siapa saja (Anyone)</b>, lalu klik <b>Terapkan</b>.</li>
+            <li>Salin URL Aplikasi Web (yang berakhiran <code>/exec</code>), tempel ke kotak di atas, lalu klik <b>Simpan & Tes Koneksi</b>.</li>
+          </ol>
         </div>
       </div>
 
@@ -470,7 +483,7 @@ const KEYS = {
   store: 'kasir_store_settings_v3'
 };
 
-const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI/exec';
+const DEFAULT_API = '';
 
 let productData = [];
 let salesData = [];
@@ -552,8 +565,19 @@ function setToken(t) {
 function cloudCall(body) {
   return new Promise(function(resolve) {
     if (!hasCloud()) {
-      fetch(apiUrl(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-        .then(r => r.text()).then(t => { try { resolve(JSON.parse(t)); } catch(e) { resolve({ ok: false, error: 'Respons bukan JSON' }); } })
+      fetch(apiUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      })
+        .then(r => r.text())
+        .then(t => {
+          try {
+            resolve(JSON.parse(t));
+          } catch(e) {
+            resolve({ ok: false, error: 'Respons bukan JSON: ' + t.slice(0, 100) });
+          }
+        })
         .catch(e => resolve({ ok: false, error: String(e.message || e) }));
       return;
     }
@@ -973,9 +997,11 @@ async function syncOutbox(isManual = false) {
     return true;
   }
 
-  const token = getToken();
-  if (!token) {
-    if (isManual) alert('Token sesi tidak ditemukan. Silakan login online terlebih dahulu.');
+  const targetUrl = apiUrl();
+  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
+    if (isManual) {
+      alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nSilakan buka tab "Pengaturan" dan ikuti Panduan 1 Menit untuk memasang link Web App spreadsheet Google Anda.');
+    }
     updateSyncBadge();
     return false;
   }
@@ -986,7 +1012,7 @@ async function syncOutbox(isManual = false) {
   try {
     const res = await cloudCall({
       action: 'saveData',
-      token: token,
+      token: getToken() || 'offline_direct',
       products: productData,
       sales: salesData
     });
@@ -1001,12 +1027,9 @@ async function syncOutbox(isManual = false) {
     } else {
       isSyncing = false;
       updateSyncBadge();
-      const errMsg = (res && res.error) || 'Gagal tersambung ke server';
-      if (errMsg.toLowerCase().includes('sesi')) {
-        setToken('');
-        if (isManual) alert('Sesi login telah berakhir (6 jam). Silakan login ulang.');
-      } else if (isManual) {
-        alert('Gagal kirim: ' + errMsg);
+      const errMsg = (res && res.error) || 'Gagal tersambung ke Google Sheets';
+      if (isManual) {
+        alert('Gagal kirim ke Google Sheets: ' + errMsg);
       }
       return false;
     }
@@ -1019,14 +1042,18 @@ async function syncOutbox(isManual = false) {
 }
 
 async function pullFromCloudManual() {
+  const targetUrl = apiUrl();
+  if (!targetUrl || targetUrl.includes('AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI')) {
+    return alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nBuka tab Pengaturan dan ikuti Panduan 1 Menit.');
+  }
   const ok = await pullFromCloud();
-  alert(ok ? 'Data barang terbaru berhasil diunduh dari Google Sheets.' : 'Gagal mengunduh data barang.');
+  alert(ok ? 'Data barang terbaru berhasil diunduh dari Google Sheets.' : 'Gagal mengunduh data barang dari Google Sheets.');
 }
 
 async function pullFromCloud() {
   if (!isNetworkOnline()) return false;
   try {
-    const res = await cloudCall({ action: 'getData', token: getToken() });
+    const res = await cloudCall({ action: 'getData', token: getToken() || 'offline_direct' });
     if (res && res.ok) {
       if (Array.isArray(res.products) && res.products.length > 0) {
         productData = res.products;
@@ -1289,11 +1316,34 @@ function renderPengaturan() {
   updateSyncBadge();
 }
 
-function saveWebhookUrl() {
-  const u = document.getElementById('webhookUrl').value.trim();
+async function saveWebhookUrl() {
+  const el = document.getElementById('webhookUrl');
+  const u = (el ? el.value : '').trim();
+  if (!u) return alert('Silakan masukkan alamat Web App Google Sheets');
+  if (!u.startsWith('https://script.google.com/macros/s/')) {
+    return alert('Alamat Web App tidak valid.\n\nHarus diawali dengan:\nhttps://script.google.com/macros/s/.../exec');
+  }
+
   localStorage.setItem(KEYS.webhook, u);
   try { if (hasCloud()) AndroidCloud.setApiUrl(u); } catch(e) {}
-  alert('Alamat Google Sheets disimpan.');
+  
+  showMessage('webhookMsg', 'Menghubungkan ke Google Sheets...', 'ok');
+  try {
+    const res = await cloudCall({ action: 'ping' });
+    if (res && res.ok) {
+      alert('BERHASIL TERSAMBUNG!\n\nGoogle Spreadsheet Anda sudah aktif dan siap menerima data penjualan.');
+      updateSyncBadge();
+      if (outboxData.length > 0) {
+        if (confirm('Ada ' + outboxData.length + ' transaksi yang belum terkirim. Kirim sekarang ke Google Sheets?')) {
+          syncOutbox(true);
+        }
+      }
+    } else {
+      alert('Alamat tersimpan, namun belum dapat tersambung:\n' + ((res && res.error) || 'Pastikan izin akses Web App disetel ke "Siapa saja (Anyone)".'));
+    }
+  } catch (err) {
+    alert('Alamat tersimpan, namun pengujian koneksi gagal: ' + err.message);
+  }
 }
 
 function saveStoreSettings() {
