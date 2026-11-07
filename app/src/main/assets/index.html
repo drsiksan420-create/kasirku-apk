@@ -35,6 +35,12 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  position: relative;
+}
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: #e3e9e9;
@@ -61,8 +67,11 @@ header {
   top: 0;
   z-index: 900;
   box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
 }
-.header-brand { display: flex; align-items: center; gap: 10px; }
+.header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
 .header-logo {
   width: 36px;
   height: 36px;
@@ -70,14 +79,16 @@ header {
   border-radius: 8px;
   border: 1px solid var(--border-color);
   background: #ffffff;
+  flex-shrink: 0;
 }
 .header-title {
   font-size: 18px;
   font-weight: 800;
   color: var(--text-main);
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.header-right { display: flex; align-items: center; gap: 8px; }
+.header-right { display: flex; align-items: center; gap: 8px; min-width: 0; flex-shrink: 0; }
 .sync-pill {
   display: inline-flex;
   align-items: center;
@@ -90,19 +101,50 @@ header {
   background: #f8fafc;
   border: 1px solid var(--border-color);
   color: var(--text-main);
+  white-space: nowrap;
 }
-.sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .sync-dot.online { background: #16a34a; box-shadow: 0 0 4px #16a34a; }
 .sync-dot.pending { background: #f59e0b; box-shadow: 0 0 4px #f59e0b; }
 .sync-dot.syncing { background: #16a34a; animation: pulse .7s infinite alternate; }
 @keyframes pulse { from { opacity: .4; } to { opacity: 1; } }
-.user-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.user-label { font-size: 12px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  header {
+    padding: 8px 10px;
+  }
+  .header-brand {
+    gap: 6px;
+  }
+  .header-logo {
+    width: 28px;
+    height: 28px;
+  }
+  .header-title {
+    font-size: 16px;
+  }
+  .user-label {
+    display: none; /* Sembunyikan nama user di HP agar muat presisi */
+  }
+  .sync-pill {
+    padding: 4px 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .btn-logout {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+}
 
 /* Main Container */
 main {
   max-width: 1400px;
+  width: 100%;
   margin: 0 auto;
   padding: 14px 14px 85px; /* bottom padding for bottom nav */
+  box-sizing: border-box;
 }
 
 /* Card Boxes */
@@ -110,9 +152,13 @@ main {
   background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 18px;
+  padding: 16px;
   margin-bottom: 14px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .box-title {
   font-size: 15px;
@@ -126,9 +172,23 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-.row { display: flex; gap: 10px; flex-wrap: wrap; }
-.row > * { flex: 1; min-width: 140px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.row > * { flex: 1 1 140px; min-width: 0; }
+@media (max-width: 640px) {
+  main {
+    padding: 10px 8px 85px;
+  }
+  .box {
+    padding: 12px 10px;
+    margin-bottom: 10px;
+  }
+  .row > * {
+    flex: 1 1 100%;
+  }
+}
 .hidden { display: none !important; }
 
 /* Form Controls */
@@ -289,10 +349,12 @@ button:active {
   padding: 6px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
+  width: 100%;
+  box-sizing: border-box;
 }
 .sub-tab-btn {
   flex: 1;
-  padding: 10px;
+  padding: 10px 8px;
   border-radius: 6px;
   background: transparent;
   color: var(--text-muted);
@@ -302,6 +364,8 @@ button:active {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
 }
 .sub-tab-btn.active {
   background: #16a34a !important;
@@ -309,16 +373,61 @@ button:active {
   border-color: #15803d !important;
   box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
 }
+@media (max-width: 480px) {
+  .kasir-top-bar {
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .sub-tab-btn {
+    padding: 8px 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
 
 .pos-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
+.pos-right, .pos-left {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.pos-right .box, .pos-left .box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+@media (max-width: 899px) {
+  .pos-left {
+    order: 1; /* Di HP: Katalog Produk di atas agar kasir langsung pilih barang */
+  }
+  .pos-right {
+    order: 2; /* Di HP: Struk belanja & pembayaran tepat di bawah katalog */
+    margin-top: 10px;
+  }
+  .pos-left .product-grid {
+    max-height: 320px;
+  }
+  .pos-sticky {
+    position: static;
+  }
+}
+
 @media (min-width: 900px) {
   .pos-layout {
     display: grid;
-    grid-template-columns: 1fr 1.3fr;
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.4fr);
     gap: 14px;
     align-items: stretch;
   }
@@ -339,7 +448,7 @@ button:active {
   .pos-left .product-grid {
     flex: 1;
     min-height: 420px;
-    max-height: 500px;
+    max-height: 520px;
     overflow-y: auto;
     padding-right: 6px;
     align-content: start;
@@ -357,6 +466,9 @@ button:active {
   margin-bottom: 8px;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .category-chips-bar::-webkit-scrollbar {
   height: 4px;
@@ -381,6 +493,7 @@ button:active {
   align-items: center;
   gap: 6px;
   transition: all .15s ease;
+  flex-shrink: 0;
 }
 .cat-chip:hover {
   background: #f0fdf4;
@@ -409,15 +522,19 @@ button:active {
 /* Product Cards */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
   grid-auto-rows: min-content;
   align-content: start;
   align-items: start;
-  gap: 10px;
+  gap: 8px;
   max-height: 500px;
   overflow-y: auto;
-  padding-right: 6px;
+  padding-right: 4px;
   scrollbar-width: thin;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .product-grid::-webkit-scrollbar {
   width: 5px;
@@ -585,19 +702,43 @@ td {
 .change-label { font-size: 12px; font-weight: 700; color: #166534; text-transform: uppercase; }
 .change-amount { font-size: 22px; font-weight: 900; color: #15803d; }
 
-.quick-cash { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.quick-cash {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  width: 100%;
+}
 .quick-cash button {
-  flex: 1;
-  min-width: 60px;
+  flex: 1 1 calc(20% - 6px);
+  min-width: 50px;
   padding: 8px 4px;
-  font-size: 12px;
+  font-size: 11px;
   background: #f0fdf4 !important;
   border: 1px solid #86efac !important;
   color: #15803d !important;
   border-radius: 6px;
   font-weight: 800;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+@media (max-width: 480px) {
+  .quick-cash button {
+    flex: 1 1 calc(33.33% - 6px);
+    padding: 8px 2px;
+    font-size: 11px;
+  }
 }
 .quick-cash button:hover { background: #dcfce7 !important; }
+
+/* Responsive Table Wrapper */
+.table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-bottom: 8px;
+}
 
 /* Checkout Big Key */
 .btn-checkout {
@@ -920,7 +1061,7 @@ td {
           <div class="pos-left">
             <div class="box">
               <div class="box-title" style="margin-bottom:10px">Katalog Produk</div>
-              <input id="quickSearchInput" placeholder="🔍 Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
+              <input id="quickSearchInput" placeholder="Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
               
               <!-- Filter Kategori Cepat (Rokok, Mie, Roti, dll) -->
               <div id="categoryChipsWrap" class="category-chips-bar"></div>
@@ -1592,24 +1733,26 @@ function renderDashboard() {
       elRecent.innerHTML = '<p style="padding:14px;color:var(--on-surface-variant);font-size:12px">Belum ada transaksi hari ini.</p>';
     } else {
       elRecent.innerHTML = `
-        <table>
-          <thead>
-            <tr><th>Waktu</th><th>Kasir</th><th>Total</th><th>Bayar</th><th>Struk</th></tr>
-          </thead>
-          <tbody>
-            ${list.map(s => `
-              <tr>
-                <td><b>${esc(s.datetime || s.date)}</b></td>
-                <td>${esc(s.cashierName || s.cashier || '-')}</td>
-                <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b></td>
-                <td>${esc(s.payment)}</td>
-                <td>
-                  <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr><th>Waktu</th><th>Kasir</th><th>Total</th><th>Bayar</th><th>Struk</th></tr>
+            </thead>
+            <tbody>
+              ${list.map(s => `
+                <tr>
+                  <td><b>${esc(s.datetime || s.date)}</b></td>
+                  <td>${esc(s.cashierName || s.cashier || '-')}</td>
+                  <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b></td>
+                  <td>${esc(s.payment)}</td>
+                  <td>
+                    <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
       `;
     }
   }
@@ -1923,25 +2066,27 @@ function renderTransactionList() {
   }
 
   el.innerHTML = `
-    <table>
-      <thead>
-        <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th>Struk</th></tr>
-      </thead>
-      <tbody>
-        ${list.slice(0, 80).map(s => `
-          <tr>
-            <td><b>${esc(s.id)}</b></td>
-            <td>${esc(s.datetime || s.date)}</td>
-            <td>${esc(s.cashierName || s.cashier || '-')}</td>
-            <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b> (${esc(s.payment)})</td>
-            <td>${s.synced ? '<span class="badge-tag badge-green">Tersinkron</span>' : '<span class="badge-tag badge-red">Tertunda</span>'}</td>
-            <td>
-              <button class="btn-light" style="padding:5px 10px;font-size:12px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
-            </td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th>Struk</th></tr>
+        </thead>
+        <tbody>
+          ${list.slice(0, 80).map(s => `
+            <tr>
+              <td><b>${esc(s.id)}</b></td>
+              <td>${esc(s.datetime || s.date)}</td>
+              <td>${esc(s.cashierName || s.cashier || '-')}</td>
+              <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b> (${esc(s.payment)})</td>
+              <td>${s.synced ? '<span class="badge-tag badge-green">Tersinkron</span>' : '<span class="badge-tag badge-red">Tertunda</span>'}</td>
+              <td>
+                <button class="btn-light" style="padding:5px 10px;font-size:12px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
@@ -1979,50 +2124,52 @@ function renderProductList() {
   }
 
   el.innerHTML = `
-    <table>
-      <thead>
-        <tr>
-          <th style="min-width:180px">Nama Barang</th>
-          <th style="min-width:120px">Harga Jual</th>
-          <th style="min-width:110px">Sisa Stok</th>
-          <th style="width:140px;text-align:center">Pilihan</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${list.map((p) => {
-          const idx = productData.indexOf(p);
-          const isLow = Number(p.stock) <= Number(p.min || 2);
-          const isZero = Number(p.stock) <= 0;
-          return `
-            <tr>
-              <td>
-                <div style="font-weight:800;font-size:14px;color:var(--text-main)">${esc(p.name)}</div>
-                <div style="font-size:11px;color:var(--on-surface-variant);margin-top:2px">
-                  ${p.code ? `<span style="background:var(--surface-lowest);padding:1px 6px;border-radius:2px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
-                  ${p.cost > 0 ? `<span style="margin-left:6px;color:#8a9485">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
-                </div>
-              </td>
-              <td class="price-cell">
-                <b style="font-size:15px;color:var(--primary)">Rp ${rupiah(p.price)}</b>
-              </td>
-              <td>
-                ${isZero
-                  ? '<span class="badge-tag badge-red">HABIS</span>'
-                  : (isLow
-                    ? `<span class="badge-tag badge-yellow">Sisa ${qtyText(p.stock, p.unit)}</span>`
-                    : `<span class="badge-tag badge-green">${qtyText(p.stock, p.unit)}</span>`
-                  )
-                }
-              </td>
-              <td style="text-align:center">
-                <button class="btn-light" style="padding:5px 10px;font-size:12px;margin-right:4px" onclick="editProduct(${idx})">Ubah</button>
-                <button class="btn-danger" style="padding:5px 10px;font-size:12px" onclick="delProduct(${idx})">Hapus</button>
-              </td>
-            </tr>
-          `;
-        }).join('')}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th style="min-width:180px">Nama Barang</th>
+            <th style="min-width:120px">Harga Jual</th>
+            <th style="min-width:110px">Sisa Stok</th>
+            <th style="width:140px;text-align:center">Pilihan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map((p) => {
+            const idx = productData.indexOf(p);
+            const isLow = Number(p.stock) <= Number(p.min || 2);
+            const isZero = Number(p.stock) <= 0;
+            return `
+              <tr>
+                <td>
+                  <div style="font-weight:800;font-size:14px;color:var(--text-main)">${esc(p.name)}</div>
+                  <div style="font-size:11px;color:var(--on-surface-variant);margin-top:2px">
+                    ${p.code ? `<span style="background:var(--surface-lowest);padding:1px 6px;border-radius:2px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
+                    ${p.cost > 0 ? `<span style="margin-left:6px;color:#8a9485">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
+                  </div>
+                </td>
+                <td class="price-cell">
+                  <b style="font-size:15px;color:var(--primary)">Rp ${rupiah(p.price)}</b>
+                </td>
+                <td>
+                  ${isZero
+                    ? '<span class="badge-tag badge-red">HABIS</span>'
+                    : (isLow
+                      ? `<span class="badge-tag badge-yellow">Sisa ${qtyText(p.stock, p.unit)}</span>`
+                      : `<span class="badge-tag badge-green">${qtyText(p.stock, p.unit)}</span>`
+                    )
+                  }
+                </td>
+                <td style="text-align:center">
+                  <button class="btn-light" style="padding:5px 10px;font-size:12px;margin-right:4px" onclick="editProduct(${idx})">Ubah</button>
+                  <button class="btn-danger" style="padding:5px 10px;font-size:12px" onclick="delProduct(${idx})">Hapus</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
@@ -2133,35 +2280,37 @@ function renderUserList() {
   const el = document.getElementById('userList');
   if (!el) return;
   el.innerHTML = `
-    <table>
-      <thead>
-        <tr><th>User ID</th><th>Nama</th><th>Peran</th><th>Status</th><th style="width:160px;text-align:center">Aksi</th></tr>
-      </thead>
-      <tbody>
-        ${usersData.map((u, i) => `
-          <tr>
-            <td><b>${esc(u.id)}</b></td>
-            <td>${esc(u.name || u.nama)}</td>
-            <td>${esc(u.role)}</td>
-            <td>
-              <span class="badge-tag ${u.aktif !== false ? 'badge-green' : 'badge-red'}">
-                ${u.aktif !== false ? 'Aktif' : 'Nonaktif'}
-              </span>
-            </td>
-            <td style="text-align:center">
-              ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--on-surface-variant)">(Akun Anda)</span>' : `
-                <button class="${u.aktif !== false ? 'btn-danger' : 'btn-success'}" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
-                  ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
-                </button>
-                <button class="btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteUser(${i})">
-                  Hapus
-                </button>
-              `}
-            </td>
-          </tr>
-        `).join('')}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr><th>User ID</th><th>Nama</th><th>Peran</th><th>Status</th><th style="width:160px;text-align:center">Aksi</th></tr>
+        </thead>
+        <tbody>
+          ${usersData.map((u, i) => `
+            <tr>
+              <td><b>${esc(u.id)}</b></td>
+              <td>${esc(u.name || u.nama)}</td>
+              <td>${esc(u.role)}</td>
+              <td>
+                <span class="badge-tag ${u.aktif !== false ? 'badge-green' : 'badge-red'}">
+                  ${u.aktif !== false ? 'Aktif' : 'Nonaktif'}
+                </span>
+              </td>
+              <td style="text-align:center">
+                ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--on-surface-variant)">(Akun Anda)</span>' : `
+                  <button class="${u.aktif !== false ? 'btn-danger' : 'btn-success'}" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
+                    ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
+                  </button>
+                  <button class="btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteUser(${i})">
+                    Hapus
+                  </button>
+                `}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
