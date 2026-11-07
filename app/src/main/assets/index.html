@@ -317,13 +317,87 @@ button:active {
 }
 @media (min-width: 900px) {
   .pos-layout {
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: start;
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 14px;
+    align-items: stretch;
   }
   .pos-sticky {
     position: sticky;
     top: 66px;
   }
+  .pos-right, .pos-left {
+    display: flex;
+    flex-direction: column;
+  }
+  .pos-right .box, .pos-left .box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+  }
+  .pos-left .product-grid {
+    flex: 1;
+    min-height: 420px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+}
+
+/* Category Filter Chips Bar */
+.category-chips-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  margin-bottom: 8px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.category-chips-bar::-webkit-scrollbar {
+  height: 4px;
+}
+.category-chips-bar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.cat-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid #86efac;
+  background: #ffffff;
+  color: #166534;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .15s ease;
+}
+.cat-chip:hover {
+  background: #f0fdf4;
+  border-color: #16a34a;
+}
+.cat-chip.active {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
+}
+.cat-chip .chip-count {
+  font-size: 11px;
+  background: rgba(0,0,0,0.06);
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+.cat-chip.active .chip-count {
+  background: rgba(255,255,255,0.25);
+  color: #ffffff;
 }
 
 /* Product Cards */
@@ -331,10 +405,21 @@ button:active {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
-  max-height: 520px;
+  max-height: 500px;
   overflow-y: auto;
-  padding-right: 4px;
-  margin-top: 8px;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+.product-grid::-webkit-scrollbar {
+  width: 5px;
+}
+.product-grid::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+.product-grid::-webkit-scrollbar-thumb {
+  background: #86efac;
+  border-radius: 4px;
 }
 .product-card {
   background: #ffffff;
@@ -818,11 +903,14 @@ td {
           <!-- Sisi Kanan: Matrix Product Grid (60%) -->
           <div class="pos-left">
             <div class="box">
-              <div class="box-title">Katalog Produk</div>
-              <div>
-                <input id="quickSearchInput" placeholder="Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
-                <div id="quickGrid" class="product-grid"></div>
-              </div>
+              <div class="box-title" style="margin-bottom:10px">Katalog Produk</div>
+              <input id="quickSearchInput" placeholder="🔍 Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
+              
+              <!-- Filter Kategori Cepat (Rokok, Mie, Roti, dll) -->
+              <div id="categoryChipsWrap" class="category-chips-bar"></div>
+
+              <!-- Grid Produk yang Bisa Di-scroll -->
+              <div id="quickGrid" class="product-grid"></div>
             </div>
           </div>
         </div>
@@ -1512,17 +1600,83 @@ function renderDashboard() {
 }
 
 // ====================================================================
-// TAB 2: KASIR (POS)
+// TAB 2: KASIR (POS) & FILTER KATEGORI CEPAT
 // ====================================================================
+const CATEGORY_MAP = {
+  'SEMUA': [],
+  'ROKOK': ['rokok', 'surya', 'sampoerna', 'marlboro', 'malboro', 'djarum', 'tenor', 'mild', 'filter', 'gudang garam', 'esse', 'magnum', 'clas', 'camel', 'la ', 'diplomat', 'dunhill', 'kretek'],
+  'MIE': ['mie', 'indomie', 'sedap', 'sedaap', 'sarimi', 'pop mie', 'bihun', 'supermi', 'lemonilo', 'sukses', 'samyang', 'spageti'],
+  'ROTI': ['roti', 'aoka', 'sari roti', 'biskuit', 'wafer', 'roma', 'nabati', 'gery', 'khong guan', 'oreo', 'tango', 'slai olai', 'monde', 'regal', 'pie', 'cake'],
+  'MINUMAN': ['kopi', 'teh', 'aqua', 'le minerale', 'minerale', 'susu', 'larutan', 'floridina', 'pocari', 'cleo', 'marimas', 'nutrisari', 'jasjus', 'torabika', 'kapas', 'good day', 'kapal api', 'luwak', 'cincau', 'fanta', 'sprite', 'coca cola', 'bear brand', 'mizone', 'ultra milk', 'indomilk', 'frisian flag', 'teh pucuk', 'teh botol', 'ale-ale', 'okky', 'cappuccino', 'jus', 'pop ice'],
+  'SEMBAKO': ['beras', 'minyak', 'gula', 'telur', 'terigu', 'garam', 'tepung', 'bumbu', 'kecap', 'saos', 'royco', 'masako', 'sasa', 'mentega', 'blue band', 'segitiga', 'sania', 'filma', 'bimoli', 'tropical', 'sunco'],
+  'SNACK': ['snack', 'chiki', 'kerupuk', 'krupuk', 'taro', 'chitato', 'kacang', 'lays', 'cheetos', 'qtela', 'potabee', 'sukro', 'choki', 'beng-beng', 'silverqueen', 'kitkat', 'gery', 'astor', 'chocolatos', 'piattos'],
+  'SABUN': ['sabun', 'sampo', 'shampoo', 'odol', 'rinso', 'daia', 'sunlight', 'mama lemon', 'soklin', 'pepsodent', 'ciptadent', 'lifebuoy', 'lux', 'dettol', 'downy', 'molto', 'shinzui', 'nuvo', 'biore', 'clear', 'pantene', 'sunsilk', 'sikat gigi']
+};
+
+let activeCategory = 'SEMUA';
+
+function setCategoryFilter(cat) {
+  activeCategory = cat;
+  renderCategoryChips();
+  renderQuickGrid();
+}
+
+function matchCategory(p, cat) {
+  if (cat === 'SEMUA') return true;
+  const keywords = CATEGORY_MAP[cat] || [];
+  const name = String(p.name || '').toLowerCase();
+  const code = String(p.code || '').toLowerCase();
+  const pCat = String(p.category || '').toLowerCase();
+
+  if (pCat && (pCat === cat.toLowerCase() || pCat.includes(cat.toLowerCase()))) return true;
+  if (name.includes(cat.toLowerCase())) return true;
+  return keywords.some(k => name.includes(k) || code.includes(k));
+}
+
+function renderCategoryChips() {
+  const wrap = document.getElementById('categoryChipsWrap');
+  if (!wrap) return;
+
+  const categories = [
+    { id: 'SEMUA', label: 'Semua' },
+    { id: 'ROKOK', label: '🚬 Rokok' },
+    { id: 'MIE', label: '🍜 Mie' },
+    { id: 'ROTI', label: '🍞 Roti' },
+    { id: 'MINUMAN', label: '🥤 Minuman' },
+    { id: 'SEMBAKO', label: '🌾 Sembako' },
+    { id: 'SNACK', label: '🍿 Snack' },
+    { id: 'SABUN', label: '🧼 Sabun' }
+  ];
+
+  wrap.innerHTML = categories.map(c => {
+    const isActive = activeCategory === c.id;
+    const count = c.id === 'SEMUA' ? productData.length : productData.filter(p => matchCategory(p, c.id)).length;
+    return `
+      <button type="button" class="cat-chip ${isActive ? 'active' : ''}" onclick="setCategoryFilter('${c.id}')">
+        <span>${c.label}</span>
+        <span class="chip-count">${count}</span>
+      </button>
+    `;
+  }).join('');
+}
+
 function renderQuickGrid() {
   const el = document.getElementById('quickGrid');
   if (!el) return;
   const q = (document.getElementById('quickSearchInput') ? document.getElementById('quickSearchInput').value : '').trim().toLowerCase();
   
-  const list = productData.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase().includes(q));
+  let list = productData.filter(p => matchCategory(p, activeCategory));
+  if (q) {
+    list = list.filter(p => String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase().includes(q));
+  }
 
   if (!list.length) {
-    el.innerHTML = '<p style="padding:14px;color:var(--on-surface-variant)">Barang tidak ditemukan</p>';
+    el.innerHTML = `
+      <div style="grid-column:1/-1;padding:28px 14px;text-align:center;color:var(--text-muted)">
+        <p style="font-size:14px;font-weight:700">Barang tidak ditemukan di kategori ini</p>
+        <p style="font-size:12px;margin-top:4px">Coba klik kategori <b>Semua</b> atau ketik nama lain di kolom pencarian.</p>
+      </div>
+    `;
     return;
   }
 
@@ -1858,6 +2012,7 @@ function saveItem() {
   closeProductModal();
   saveLocal();
   renderProductList();
+  renderCategoryChips();
   renderQuickGrid();
   renderDashboard();
 
@@ -2420,6 +2575,7 @@ function testDirectPrinter() {
 // Inisialisasi Seluruh Tampilan
 function renderAll() {
   renderDashboard();
+  renderCategoryChips();
   renderQuickGrid();
   renderCart();
   renderProductList();
