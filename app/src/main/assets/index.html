@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#e3e9e9">
 <title>Kasirku</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg-app: #f1f5f9;
+  --bg-app: #e3e9e9;
   --surface: #ffffff;
   --surface-low: #ffffff;
   --surface-lowest: #f8fafc;
@@ -18,22 +18,17 @@
   
   --text-main: #0f172a;
   --text-muted: #64748b;
-  --border-color: #e2e8f0;
-  --border-highlight: #cbd5e1;
+  --border-color: #cbd5e1;
+  --border-highlight: #94a3b8;
 
   --primary: #16a34a;
   --primary-hover: #15803d;
   --primary-light: #dcfce7;
   --primary-dark: #14532d;
   
-  --secondary: #475569;
-  --secondary-container: #e2e8f0;
-  
-  --tertiary: #2563eb;
-  --tertiary-light: #eff6ff;
-  
   --error: #dc2626;
-  --error-container: #fee2e2;
+  --error-hover: #b91c1c;
+  --error-light: #fee2e2;
   
   --on-surface: #0f172a;
   --on-surface-variant: #64748b;
@@ -42,7 +37,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--bg-app);
+  background-color: #e3e9e9;
   color: var(--text-main);
   font-size: 14px;
   line-height: 1.45;
@@ -65,7 +60,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 900;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
 }
 .header-brand { display: flex; align-items: center; gap: 10px; }
 .header-logo {
@@ -99,20 +94,9 @@ header {
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .sync-dot.online { background: #16a34a; box-shadow: 0 0 4px #16a34a; }
 .sync-dot.pending { background: #f59e0b; box-shadow: 0 0 4px #f59e0b; }
-.sync-dot.syncing { background: #2563eb; animation: pulse .7s infinite alternate; }
+.sync-dot.syncing { background: #16a34a; animation: pulse .7s infinite alternate; }
 @keyframes pulse { from { opacity: .4; } to { opacity: 1; } }
 .user-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-.btn-logout {
-  background: #fee2e2;
-  color: #dc2626;
-  padding: 6px 12px;
-  font-size: 12px;
-  border-radius: 6px;
-  border: 1px solid #fca5a5;
-  font-weight: 700;
-  cursor: pointer;
-}
-.btn-logout:active { background: #fecaca; }
 
 /* Main Container */
 main {
@@ -128,7 +112,7 @@ main {
   border-radius: 8px;
   padding: 18px;
   margin-bottom: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
 }
 .box-title {
   font-size: 15px;
@@ -161,7 +145,7 @@ input, select {
   font-family: inherit;
   font-size: 14px;
   padding: 10px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--border-color);
   background: #ffffff;
   border-radius: 6px;
   width: 100%;
@@ -175,7 +159,9 @@ input:focus, select:focus {
   box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
 }
 
-/* Tactile Buttons */
+/* ====================================================================
+   BUTTONS: STRICTLY GREEN AND RED
+   ==================================================================== */
 button {
   font-family: inherit;
   font-size: 13px;
@@ -196,39 +182,27 @@ button {
 button:active {
   transform: translateY(1px);
 }
-.btn-primary {
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  color: #ffffff;
-  border-color: #1e40af;
-  box-shadow: 0 1px 2px rgba(37,99,235,0.2);
+
+/* Tombol Hijau (Semua aksi positif / simpan / tambah / masuk / kirim / tarik / lihat) */
+.btn-primary, .btn-success, .btn-secondary, .btn-light {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
 }
-.btn-primary:active {
-  background: #1e40af;
+.btn-primary:active, .btn-success:active, .btn-secondary:active, .btn-light:active {
+  background: #14532d !important;
 }
-.btn-success {
-  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
-  color: #ffffff;
-  border-color: #166534;
-  box-shadow: 0 2px 4px rgba(22,163,74,0.25);
+
+/* Tombol Merah (Semua aksi batal / hapus / keluar / kosongkan / nonaktifkan) */
+.btn-danger, .btn-logout {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #991b1b !important;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25);
 }
-.btn-success:active {
-  background: #14532d;
-}
-.btn-danger {
-  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
-  color: #ffffff;
-  border-color: #991b1b;
-}
-.btn-light {
-  background: #f1f5f9;
-  color: #1e293b;
-  border-color: #cbd5e1;
-}
-.btn-light:hover { background: #e2e8f0; }
-.btn-secondary {
-  background: #475569;
-  color: #ffffff;
-  border-color: #334155;
+.btn-danger:active, .btn-logout:active {
+  background: #991b1b !important;
 }
 
 /* Alerts & Messages */
@@ -251,9 +225,7 @@ button:active {
   border: 1px solid #fca5a5;
 }
 
-/* ====================================================================
-   DASHBOARD CARDS
-   ==================================================================== */
+/* Dashboard Cards */
 .dash-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -265,7 +237,7 @@ button:active {
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
 }
 .dash-card-label {
   font-size: 12px;
@@ -289,7 +261,7 @@ button:active {
   margin-top: 4px;
 }
 
-/* Banner Sync Google Sheets di Dashboard */
+/* Banner Sync Google Sheets */
 .sync-banner {
   background: #ffffff;
   border: 1px solid var(--border-color);
@@ -302,15 +274,13 @@ button:active {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
 }
-.sync-banner.pending { border-left-color: #f59e0b; }
+.sync-banner.pending { border-left-color: #dc2626; }
 .sync-banner-title { font-weight: 800; font-size: 14px; color: var(--text-main); }
 .sync-banner-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
-/* ====================================================================
-   KASIR & TRANSAKSI (DUAL PANE & SUBVIEW)
-   ==================================================================== */
+/* Kasir Top Bar */
 .kasir-top-bar {
   display: flex;
   gap: 8px;
@@ -334,10 +304,10 @@ button:active {
   cursor: pointer;
 }
 .sub-tab-btn.active {
-  background: #f1f5f9;
-  color: var(--text-main);
-  border-color: #cbd5e1;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
+  box-shadow: 0 2px 4px rgba(22, 163, 74, 0.25);
 }
 
 .pos-layout {
@@ -347,7 +317,7 @@ button:active {
 }
 @media (min-width: 900px) {
   .pos-layout {
-    grid-template-columns: 1.15fr 0.85fr; /* 60% Matrix, 40% Ledger */
+    grid-template-columns: 1.15fr 0.85fr;
     align-items: start;
   }
   .pos-sticky {
@@ -356,7 +326,7 @@ button:active {
   }
 }
 
-/* Matrix Product Cards */
+/* Product Cards */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -377,7 +347,7 @@ button:active {
   justify-content: space-between;
   min-height: 94px;
   user-select: none;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
   transition: all .1s ease;
 }
 .product-card:hover {
@@ -411,13 +381,13 @@ button:active {
   font-weight: 700;
 }
 
-/* Recessed Cart Ledger (Level -1) */
+/* Cart Ledger */
 .recessed-ledger {
   background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 14px;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
 }
 .cart-wrap {
   max-height: 250px;
@@ -454,17 +424,23 @@ td {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #f1f5f9;
-  color: var(--text-main);
-  border: 1px solid #cbd5e1;
   font-weight: bold;
   font-size: 15px;
   padding: 0;
   cursor: pointer;
 }
-.qty-btn:active { background: #e2e8f0; }
+.qty-btn.minus {
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #991b1b !important;
+}
+.qty-btn.plus {
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
+}
 
-/* Total Readout Display */
+/* Total Display */
 .total-box {
   background: #f0fdf4;
   border: 2px solid #86efac;
@@ -487,7 +463,7 @@ td {
   line-height: 1.1;
 }
 
-/* Hardware LCD Cash Input */
+/* Cash & Change Input */
 .cash-display-box {
   background: #f8fafc;
   border: 1px solid var(--border-color);
@@ -514,34 +490,33 @@ td {
   min-width: 60px;
   padding: 8px 4px;
   font-size: 12px;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: var(--text-main);
+  background: #f0fdf4 !important;
+  border: 1px solid #86efac !important;
+  color: #15803d !important;
   border-radius: 6px;
+  font-weight: 800;
 }
-.quick-cash button:hover { background: #f1f5f9; }
+.quick-cash button:hover { background: #dcfce7 !important; }
 
-/* Big Glossy Pay Key */
+/* Checkout Big Key */
 .btn-checkout {
   width: 100%;
   padding: 16px;
   font-size: 16px;
   font-weight: 900;
   border-radius: 8px;
-  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
-  color: #ffffff;
-  border: 1px solid #166534;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid #166534 !important;
   box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.4), 0 2px 4px -2px rgba(22, 163, 74, 0.2);
   cursor: pointer;
 }
 .btn-checkout:active {
-  background: #14532d;
+  background: #14532d !important;
   transform: translateY(1px);
 }
 
-/* ====================================================================
-   BOTTOM NAVIGATION BAR (HP & TABLET)
-   ==================================================================== */
+/* Bottom Navigation Bar */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -554,7 +529,7 @@ td {
   justify-content: space-around;
   align-items: center;
   z-index: 990;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
 }
 .nav-item {
   flex: 1;
@@ -578,9 +553,9 @@ td {
 }
 .nav-item svg { width: 20px; height: 20px; stroke-width: 2.2; }
 .nav-item.active {
-  color: var(--primary);
-  border-top-color: var(--primary);
-  background: rgba(22, 163, 74, 0.06);
+  color: #16a34a;
+  border-top-color: #16a34a;
+  background: rgba(22, 163, 74, 0.08);
 }
 .nav-item:active { background: #f1f5f9; }
 
@@ -647,7 +622,7 @@ td {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-app);
+  background-color: #e3e9e9;
   padding: 16px;
 }
 .login-card {
@@ -728,7 +703,7 @@ td {
         <div class="dash-card">
           <div class="dash-card-label">
             <span>Omzet Hari Ini</span>
-            <span style="color:var(--primary)">💰</span>
+            <span style="color:var(--primary)"></span>
           </div>
           <div class="dash-card-val" style="color:var(--primary)" id="dashOmzet">Rp 0</div>
           <div class="dash-card-sub" id="dashTrxCount">0 Transaksi selesai</div>
@@ -737,7 +712,7 @@ td {
         <div class="dash-card">
           <div class="dash-card-label">
             <span>Estimasi Laba</span>
-            <span style="color:var(--tertiary)">📈</span>
+            <span style="color:var(--tertiary)"></span>
           </div>
           <div class="dash-card-val" style="color:var(--tertiary)" id="dashProfit">Rp 0</div>
           <div class="dash-card-sub">Margin laba kotor hari ini</div>
@@ -746,7 +721,7 @@ td {
         <div class="dash-card">
           <div class="dash-card-label">
             <span>Total Stok Barang</span>
-            <span style="color:#facc15">📦</span>
+            <span style="color:#facc15"></span>
           </div>
           <div class="dash-card-val" id="dashTotalItems">0 Jenis</div>
           <div class="dash-card-sub" id="dashLowStockSub">0 barang menipis</div>
@@ -771,7 +746,7 @@ td {
           <div id="dashLowStockList"></div>
           
           <button class="btn-success" style="width:100%;padding:14px;font-size:14px;margin-top:12px" onclick="showTab('kasirTab')">
-            🛒 BUKA MESIN KASIR
+            BUKA MESIN KASIR
           </button>
         </div>
       </div>
@@ -782,10 +757,10 @@ td {
       <!-- Top Switcher: Kasir POS vs Riwayat Transaksi -->
       <div class="kasir-top-bar">
         <button id="subBtn-pos" class="sub-tab-btn active" onclick="showKasirSubView('pos')">
-          🛒 Mesin Kasir
+          Mesin Kasir
         </button>
         <button id="subBtn-history" class="sub-tab-btn" onclick="showKasirSubView('history')">
-          📄 Riwayat Transaksi Penjualan (<span id="trxCountBadge">0</span>)
+          Riwayat Transaksi (<span id="trxCountBadge">0</span>)
         </button>
       </div>
 
@@ -796,8 +771,8 @@ td {
           <div class="pos-right pos-sticky">
             <div class="box recessed-ledger">
               <div class="box-title">
-                <span>Struk Belanja Aktif</span>
-                <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick="clearCart()">Kosongkan</button>
+                <span>Struk Belanja</span>
+                <button class="btn-danger" style="padding:4px 8px;font-size:11px" onclick="clearCart()">Kosongkan</button>
               </div>
 
               <div class="cart-wrap">
@@ -845,7 +820,7 @@ td {
             <div class="box">
               <div class="box-title">Katalog Produk</div>
               <div>
-                <input id="quickSearchInput" placeholder="🔍 Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
+                <input id="quickSearchInput" placeholder="Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
                 <div id="quickGrid" class="product-grid"></div>
               </div>
             </div>
@@ -861,7 +836,7 @@ td {
             <button class="btn-light" style="padding:4px 10px;font-size:12px" onclick="showKasirSubView('pos')">← Kembali ke Kasir</button>
           </div>
           <div class="row" style="margin-bottom:12px">
-            <input id="searchTransaction" placeholder="🔍 Cari nomor struk / kasir / pembayaran..." oninput="renderTransactionList()" style="margin-bottom:0">
+            <input id="searchTransaction" placeholder="Cari nomor struk / kasir / pembayaran..." oninput="renderTransactionList()" style="margin-bottom:0">
             <button class="btn-success" style="max-width:200px" onclick="triggerManualSync()">Kirim ke Google Sheets</button>
           </div>
           <div id="transactionListView" style="overflow-x:auto"></div>
@@ -875,7 +850,7 @@ td {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-color)">
           <div>
             <div style="display:flex;align-items:center;gap:8px">
-              <h2 style="font-size:16px;font-weight:800;color:var(--text-main);margin:0;text-transform:uppercase;letter-spacing:0.04em">Daftar Barang & Stok</h2>
+              <h2 style="font-size:16px;font-weight:800;color:var(--text-main);margin:0;text-transform:uppercase;letter-spacing:0.04em">Stok Barang</h2>
               <span id="totalProductCount" class="badge-tag badge-green">0 Barang</span>
             </div>
             <p style="font-size:12px;color:var(--on-surface-variant);margin-top:2px">Kelola data harga jual dan jumlah stok barang toko</p>
@@ -886,7 +861,7 @@ td {
         </div>
 
         <div style="margin-bottom:12px">
-          <input id="searchProduct" placeholder="🔍 Ketik nama barang untuk mencari..." oninput="renderProductList()" style="margin-bottom:0">
+          <input id="searchProduct" placeholder="Ketik nama barang untuk mencari..." oninput="renderProductList()" style="margin-bottom:0">
         </div>
 
         <div id="productView" style="overflow-x:auto"></div>
@@ -969,7 +944,7 @@ td {
         <div class="row">
           <button class="btn-light" onclick="refreshPrinters()">Cari Printer</button>
           <button class="btn-success" onclick="connectPrinter()">Sambungkan</button>
-          <button class="btn-secondary" onclick="disconnectPrinter()">Putuskan</button>
+          <button class="btn-danger" onclick="disconnectPrinter()">Putuskan</button>
         </div>
         
         <div id="printerStatus" style="font-size:13px;font-weight:700;padding:10px;margin:10px 0;background:var(--surface-lowest);border-radius:4px;border-left:4px solid var(--tertiary)">
@@ -1100,7 +1075,7 @@ td {
 
     <div style="margin-top:16px;display:flex;gap:10px">
       <button class="btn-success" style="flex:2;padding:12px;font-size:14px;font-weight:800" onclick="saveItem()">SIMPAN BARANG</button>
-      <button class="btn-light" style="flex:1;padding:12px;font-size:13px" onclick="closeProductModal()">Batal</button>
+      <button class="btn-danger" style="flex:1;padding:12px;font-size:13px" onclick="closeProductModal()">Batal</button>
     </div>
   </div>
 </div>
@@ -1112,7 +1087,7 @@ td {
     <div class="modal-actions no-print">
       <button class="btn-success" onclick="printReceiptDirect()">Cetak Struk</button>
       <button class="btn-light" onclick="printReceipt()">Browser</button>
-      <button class="btn-secondary" onclick="closeReceipt()">Tutup</button>
+      <button class="btn-danger" onclick="closeReceipt()">Tutup</button>
     </div>
   </div>
 </div>
@@ -1470,7 +1445,7 @@ function renderDashboard() {
     if (bSub) bSub.textContent = 'Klik tombol "Kirim Data" untuk menyinkronkan ke spreadsheet.';
   } else {
     if (banner) { banner.className = 'sync-banner'; }
-    if (bTitle) bTitle.textContent = 'Google Sheets: Tersambung & Sinkron';
+    if (bTitle) bTitle.textContent = 'Google Sheets: Tersambung';
     if (bSub) bSub.textContent = 'Semua data transaksi tersimpan aman di Google Spreadsheet.';
   }
 
@@ -1632,9 +1607,9 @@ function renderCart() {
             </td>
             <td style="text-align:center">
               <div class="qty-stepper">
-                <button type="button" class="qty-btn" onclick="changeCartQty(${i}, -1)">-</button>
+                <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
                 <span style="font-weight:700;min-width:24px;color:var(--text-main)">${c.qty}</span>
-                <button type="button" class="qty-btn" onclick="changeCartQty(${i}, 1)">+</button>
+                <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
               </div>
             </td>
             <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(c.price * c.qty)}</b></td>
@@ -1986,7 +1961,7 @@ function renderUserList() {
             </td>
             <td style="text-align:center">
               ${u.id === (currentUser ? currentUser.id : '') ? '<span style="font-size:11px;color:var(--on-surface-variant)">(Akun Anda)</span>' : `
-                <button class="btn-light" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
+                <button class="${u.aktif !== false ? 'btn-danger' : 'btn-success'}" style="padding:3px 8px;font-size:11px;margin-right:4px" onclick="toggleUser(${i})">
                   ${u.aktif !== false ? 'Nonaktifkan' : 'Aktifkan'}
                 </button>
                 <button class="btn-danger" style="padding:3px 8px;font-size:11px" onclick="deleteUser(${i})">
