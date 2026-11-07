@@ -91,9 +91,9 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 .msg.err{background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5}
 
 /* Login Screen */
-#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1e3a8a;padding:16px}
-.login-card{background:#fff;padding:28px 24px;border-radius:16px;width:100%;max-width:380px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
-.login-logo{width:88px;height:88px;object-fit:cover;border-radius:18px;border:3px solid #cbd5e1;box-shadow:0 4px 10px rgba(0,0,0,.1)}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f9;padding:16px}
+.login-card{background:#fff;padding:36px 28px;border-radius:18px;width:100%;max-width:390px;box-shadow:0 10px 30px rgba(0,0,0,.08);border:1px solid #e2e8f0}
+.login-logo{width:80px;height:80px;object-fit:cover;border-radius:16px;border:2px solid #e2e8f0;box-shadow:0 3px 8px rgba(0,0,0,.06)}
 
 /* Modals */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
@@ -117,26 +117,21 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
 <!-- Login Screen -->
 <div id="loginScreen">
   <div class="login-card">
-    <div style="text-align:center;margin-bottom:14px">
+    <div style="text-align:center;margin-bottom:20px">
       <img src="logo.jpeg" alt="Logo Kasirku" class="login-logo">
-      <h1 style="font-size:24px;margin-top:10px;color:#1e3a8a;font-weight:900">Kasirku</h1>
-      <p style="font-size:13px;color:#64748b;margin-top:2px">Aplikasi Kasir Toko & Warung</p>
+      <h1 style="font-size:22px;margin-top:12px;color:#0f172a;font-weight:900">Kasirku</h1>
+      <p style="font-size:13px;color:#64748b;margin-top:3px">Silakan masuk ke akun kasir</p>
     </div>
     
     <label>User ID</label>
-    <input id="loginUser" autocomplete="username" placeholder="admin" autofocus>
+    <input id="loginUser" autocomplete="username" placeholder="Masukkan User ID" autofocus>
     
     <label>Password</label>
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="admin123">
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan Password">
     
     <div id="loginMsg" class="msg"></div>
     
-    <button class="btn-primary" style="width:100%;padding:14px;font-size:16px;margin-top:8px" onclick="doLogin()">Masuk</button>
-    
-    <div style="text-align:center;margin-top:16px;font-size:12px;color:#64748b;line-height:1.4">
-      Akun bawaan offline: <b>admin</b> / <b>admin123</b><br>
-      Bisa langsung digunakan tanpa internet.
-    </div>
+    <button class="btn-primary" style="width:100%;padding:13px;font-size:16px;margin-top:10px" onclick="doLogin()">Masuk</button>
   </div>
 </div>
 
