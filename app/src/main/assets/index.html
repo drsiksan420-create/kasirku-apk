@@ -3,51 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#121414">
-<title>Kasirku POS</title>
+<meta name="theme-color" content="#ffffff">
+<title>Kasirku</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root {
-  --surface-lowest: #0c0f0f;
-  --surface-low: #1a1c1c;
-  --surface: #1e2020;
-  --surface-high: #282a2b;
-  --surface-highest: #333535;
-  --surface-dim: #121414;
-  --surface-bright: #37393a;
+  --bg-app: #f1f5f9;
+  --surface: #ffffff;
+  --surface-low: #ffffff;
+  --surface-lowest: #f8fafc;
+  --surface-high: #f1f5f9;
   
-  --on-surface: #e2e2e2;
-  --on-surface-variant: #bfcaba;
-  --outline: #8a9485;
-  --outline-variant: #40493d;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+  --border-highlight: #cbd5e1;
 
-  --primary: #88d982;
-  --on-primary: #003909;
-  --primary-container: #2e7d32;
-  --on-primary-container: #cbffc2;
+  --primary: #16a34a;
+  --primary-hover: #15803d;
+  --primary-light: #dcfce7;
+  --primary-dark: #14532d;
   
-  --secondary: #c6c6c7;
-  --secondary-container: #454747;
+  --secondary: #475569;
+  --secondary-container: #e2e8f0;
   
-  --tertiary: #6dd2ff;
-  --on-tertiary: #003547;
+  --tertiary: #2563eb;
+  --tertiary-light: #eff6ff;
   
-  --error: #ffb4ab;
-  --error-container: #93000a;
+  --error: #dc2626;
+  --error-container: #fee2e2;
   
-  --border-color: #2f353b;
-  --border-highlight: #3f464d;
+  --on-surface: #0f172a;
+  --on-surface-variant: #64748b;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background-color: var(--surface-dim);
-  color: var(--on-surface);
+  background-color: var(--bg-app);
+  color: var(--text-main);
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.45;
   min-height: 100vh;
 }
 
@@ -58,7 +56,7 @@ body {
 
 /* Header */
 header {
-  background: var(--surface-low);
+  background: #ffffff;
   border-bottom: 1px solid var(--border-color);
   padding: 10px 16px;
   display: flex;
@@ -67,21 +65,21 @@ header {
   position: sticky;
   top: 0;
   z-index: 900;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 .header-brand { display: flex; align-items: center; gap: 10px; }
 .header-logo {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--border-highlight);
-  background: var(--surface-lowest);
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
 }
 .header-title {
   font-size: 18px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-main);
   letter-spacing: -0.02em;
 }
 .header-right { display: flex; align-items: center; gap: 8px; }
@@ -89,58 +87,57 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  border-radius: 4px;
+  padding: 6px 12px;
+  border-radius: 6px;
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  background: var(--surface-high);
-  border: 1px solid var(--border-highlight);
-  color: var(--on-surface);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  background: #f8fafc;
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
 }
 .sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-.sync-dot.online { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
-.sync-dot.pending { background: #facc15; box-shadow: 0 0 6px #facc15; }
-.sync-dot.syncing { background: var(--tertiary); animation: pulse .7s infinite alternate; }
+.sync-dot.online { background: #16a34a; box-shadow: 0 0 4px #16a34a; }
+.sync-dot.pending { background: #f59e0b; box-shadow: 0 0 4px #f59e0b; }
+.sync-dot.syncing { background: #2563eb; animation: pulse .7s infinite alternate; }
 @keyframes pulse { from { opacity: .4; } to { opacity: 1; } }
-.user-label { font-size: 12px; color: var(--on-surface-variant); font-weight: 600; }
+.user-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .btn-logout {
-  background: #24282c;
-  color: var(--error);
-  padding: 5px 10px;
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 6px 12px;
   font-size: 12px;
-  border-radius: 4px;
-  border: 1px solid #4a2020;
+  border-radius: 6px;
+  border: 1px solid #fca5a5;
   font-weight: 700;
   cursor: pointer;
 }
-.btn-logout:active { background: var(--error-container); color: #fff; }
+.btn-logout:active { background: #fecaca; }
 
 /* Main Container */
 main {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 12px 12px 85px; /* bottom padding for bottom nav */
+  padding: 14px 14px 85px; /* bottom padding for bottom nav */
 }
 
 /* Card Boxes */
 .box {
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 4px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.5);
+  border-radius: 8px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
 }
 .box-title {
   font-size: 15px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-main);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   justify-content: space-between;
@@ -154,28 +151,28 @@ main {
 label {
   font-size: 12px;
   font-weight: 700;
-  color: var(--on-surface-variant);
+  color: #475569;
   display: block;
   margin-top: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
 }
 input, select {
   font-family: inherit;
   font-size: 14px;
   padding: 10px 12px;
-  border: 1px solid var(--border-color);
-  background: var(--surface-lowest);
-  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 6px;
   width: 100%;
   margin: 4px 0 10px;
-  color: #fff;
+  color: var(--text-main);
   outline: none;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);
 }
 input:focus, select:focus {
-  border-color: var(--tertiary);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.6), 0 0 0 2px rgba(109,210,255,0.25);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
 }
 
 /* Tactile Buttons */
@@ -184,7 +181,7 @@ button {
   font-size: 13px;
   font-weight: 700;
   padding: 10px 16px;
-  border-radius: 4px;
+  border-radius: 6px;
   border: 1px solid transparent;
   cursor: pointer;
   user-select: none;
@@ -193,68 +190,65 @@ button {
   justify-content: center;
   gap: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   transition: filter .1s ease, transform .05s ease;
 }
 button:active {
   transform: translateY(1px);
 }
 .btn-primary {
-  background: linear-gradient(180deg, #32383e 0%, #22262a 100%);
-  color: #fff;
-  border-color: var(--border-highlight);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 4px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-color: #1e40af;
+  box-shadow: 0 1px 2px rgba(37,99,235,0.2);
 }
 .btn-primary:active {
-  background: #1e2124;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+  background: #1e40af;
 }
 .btn-success {
-  background: linear-gradient(180deg, #388e3c 0%, #2e7d32 100%);
-  color: #fff;
-  border-color: #1b5e20;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 4px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  border-color: #166534;
+  box-shadow: 0 2px 4px rgba(22,163,74,0.25);
 }
 .btn-success:active {
-  background: #1b5e20;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8);
+  background: #14532d;
 }
 .btn-danger {
-  background: linear-gradient(180deg, #d32f2f 0%, #c62828 100%);
-  color: #fff;
-  border-color: #8e0000;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 4px rgba(0,0,0,0.6);
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+  border-color: #991b1b;
 }
 .btn-light {
-  background: var(--surface-high);
-  color: var(--on-surface);
-  border-color: var(--border-highlight);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  background: #f1f5f9;
+  color: #1e293b;
+  border-color: #cbd5e1;
 }
+.btn-light:hover { background: #e2e8f0; }
 .btn-secondary {
-  background: var(--secondary-container);
-  color: var(--on-surface);
-  border-color: var(--border-highlight);
+  background: #475569;
+  color: #ffffff;
+  border-color: #334155;
 }
 
 /* Alerts & Messages */
 .msg {
   padding: 10px 14px;
-  border-radius: 4px;
+  border-radius: 6px;
   margin: 8px 0;
   display: none;
   font-size: 13px;
   font-weight: 700;
 }
 .msg.ok {
-  background: #003909;
-  color: var(--on-primary-container);
-  border: 1px solid var(--primary-container);
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
 }
 .msg.err {
-  background: #490005;
-  color: var(--error);
-  border: 1px solid var(--error-container);
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
 }
 
 /* ====================================================================
@@ -264,19 +258,19 @@ button:active {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 .dash-card {
-  background: var(--surface);
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 16px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.4);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .dash-card-label {
   font-size: 12px;
   font-weight: 700;
-  color: var(--on-surface-variant);
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   display: flex;
@@ -286,21 +280,21 @@ button:active {
 .dash-card-val {
   font-size: 26px;
   font-weight: 800;
-  color: #fff;
+  color: var(--text-main);
   margin-top: 6px;
 }
 .dash-card-sub {
   font-size: 12px;
-  color: var(--on-surface-variant);
+  color: var(--text-muted);
   margin-top: 4px;
 }
 
 /* Banner Sync Google Sheets di Dashboard */
 .sync-banner {
-  background: var(--surface-low);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-left: 4px solid var(--primary);
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 14px 16px;
   margin-bottom: 14px;
   display: flex;
@@ -308,10 +302,11 @@ button:active {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
-.sync-banner.pending { border-left-color: #facc15; }
-.sync-banner-title { font-weight: 800; font-size: 14px; color: #fff; }
-.sync-banner-sub { font-size: 12px; color: var(--on-surface-variant); margin-top: 2px; }
+.sync-banner.pending { border-left-color: #f59e0b; }
+.sync-banner-title { font-weight: 800; font-size: 14px; color: var(--text-main); }
+.sync-banner-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
 
 /* ====================================================================
    KASIR & TRANSAKSI (DUAL PANE & SUBVIEW)
@@ -320,17 +315,17 @@ button:active {
   display: flex;
   gap: 8px;
   margin-bottom: 12px;
-  background: var(--surface-low);
+  background: #ffffff;
   padding: 6px;
-  border-radius: 4px;
+  border-radius: 8px;
   border: 1px solid var(--border-color);
 }
 .sub-tab-btn {
   flex: 1;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: transparent;
-  color: var(--on-surface-variant);
+  color: var(--text-muted);
   border: 1px solid transparent;
   font-size: 13px;
   font-weight: 700;
@@ -339,10 +334,10 @@ button:active {
   cursor: pointer;
 }
 .sub-tab-btn.active {
-  background: var(--surface-high);
-  color: #fff;
-  border-color: var(--border-highlight);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 2px 4px rgba(0,0,0,0.4);
+  background: #f1f5f9;
+  color: var(--text-main);
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .pos-layout {
@@ -365,34 +360,39 @@ button:active {
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
+  gap: 10px;
   max-height: 520px;
   overflow-y: auto;
   padding-right: 4px;
   margin-top: 8px;
 }
 .product-card {
-  background: linear-gradient(180deg, #282c30 0%, #1e2226 100%);
+  background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 12px 10px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 90px;
+  min-height: 94px;
   user-select: none;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.5);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  transition: all .1s ease;
+}
+.product-card:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
 }
 .product-card:active {
-  background: #16181b;
+  background: #dcfce7;
   transform: translateY(1px);
   border-color: var(--primary);
 }
 .product-card .p-name {
   font-weight: 700;
   font-size: 14px;
-  color: #fff;
+  color: var(--text-main);
   line-height: 1.25;
 }
 .product-card .p-price {
@@ -403,21 +403,21 @@ button:active {
 }
 .product-card .p-stock {
   font-size: 11px;
-  color: var(--on-surface-variant);
+  color: var(--text-muted);
   margin-top: 3px;
 }
 .product-card .p-stock.low {
-  color: var(--error);
+  color: #dc2626;
   font-weight: 700;
 }
 
 /* Recessed Cart Ledger (Level -1) */
 .recessed-ledger {
-  background: #0d0f11;
-  border: 1px solid #16191c;
-  border-radius: 4px;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.8), inset 0 0 1px rgba(0,0,0,0.9);
-  padding: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
 .cart-wrap {
   max-height: 250px;
@@ -430,85 +430,83 @@ table {
   font-size: 13px;
 }
 th {
-  background: var(--surface-high);
-  color: var(--on-surface-variant);
+  background: #f8fafc;
+  color: #475569;
   font-weight: 700;
-  padding: 8px;
-  border-bottom: 1px solid var(--border-color);
+  padding: 9px 8px;
+  border-bottom: 2px solid var(--border-color);
   text-align: left;
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.05em;
 }
 td {
-  padding: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+  padding: 9px 8px;
+  border-bottom: 1px solid #f1f5f9;
   vertical-align: middle;
-  color: var(--on-surface);
+  color: var(--text-main);
 }
-.cart-table tr:nth-child(even) { background: #111315; }
-.cart-table tr:nth-child(odd) { background: #14171a; }
+.cart-table tr:nth-child(even) { background: #ffffff; }
+.cart-table tr:nth-child(odd) { background: #f8fafc; }
 
 .qty-stepper { display: inline-flex; align-items: center; gap: 4px; }
 .qty-btn {
   width: 28px;
   height: 28px;
-  border-radius: 4px;
-  background: var(--surface-high);
-  color: #fff;
-  border: 1px solid var(--border-highlight);
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--text-main);
+  border: 1px solid #cbd5e1;
   font-weight: bold;
   font-size: 15px;
   padding: 0;
   cursor: pointer;
 }
-.qty-btn:active { background: #111; }
+.qty-btn:active { background: #e2e8f0; }
 
-/* Total Readout Glowing Display */
+/* Total Readout Display */
 .total-box {
-  background: #0a0b0c;
-  border: 1px solid #1b4d20;
-  border-radius: 4px;
+  background: #f0fdf4;
+  border: 2px solid #86efac;
+  border-radius: 8px;
   padding: 12px 14px;
   margin: 10px 0;
   text-align: right;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.9);
 }
 .total-label {
   font-size: 11px;
   font-weight: 800;
-  color: var(--primary);
+  color: #166534;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 .total-amount {
   font-size: 32px;
   font-weight: 900;
-  color: #a3f69c;
+  color: #15803d;
   line-height: 1.1;
-  text-shadow: 0 0 10px rgba(136,217,130,0.3);
 }
 
 /* Hardware LCD Cash Input */
 .cash-display-box {
-  background: #0a0b0c;
+  background: #f8fafc;
   border: 1px solid var(--border-color);
-  border-radius: 4px;
+  border-radius: 8px;
   padding: 10px 12px;
   margin: 6px 0 10px;
 }
 .change-box {
-  background: #091a0c;
-  border: 1px solid #1e4620;
-  border-radius: 4px;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 6px;
   padding: 10px 12px;
   margin: 8px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.change-label { font-size: 12px; font-weight: 700; color: #88d982; text-transform: uppercase; }
-.change-amount { font-size: 22px; font-weight: 900; color: #a3f69c; }
+.change-label { font-size: 12px; font-weight: 700; color: #166534; text-transform: uppercase; }
+.change-amount { font-size: 22px; font-weight: 900; color: #15803d; }
 
 .quick-cash { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .quick-cash button {
@@ -516,11 +514,12 @@ td {
   min-width: 60px;
   padding: 8px 4px;
   font-size: 12px;
-  background: var(--surface-high);
-  border: 1px solid var(--border-highlight);
-  color: #fff;
-  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: var(--text-main);
+  border-radius: 6px;
 }
+.quick-cash button:hover { background: #f1f5f9; }
 
 /* Big Glossy Pay Key */
 .btn-checkout {
@@ -528,15 +527,15 @@ td {
   padding: 16px;
   font-size: 16px;
   font-weight: 900;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #388e3c 0%, #1b5e20 100%);
-  color: #fff;
-  border: 1px solid #104013;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 8px rgba(0,0,0,0.7), 0 0 12px rgba(46,125,50,0.4);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  color: #ffffff;
+  border: 1px solid #166534;
+  box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.4), 0 2px 4px -2px rgba(22, 163, 74, 0.2);
   cursor: pointer;
 }
 .btn-checkout:active {
-  background: #144517;
+  background: #14532d;
   transform: translateY(1px);
 }
 
@@ -549,13 +548,13 @@ td {
   left: 0;
   right: 0;
   height: 64px;
-  background: var(--surface-low);
+  background: #ffffff;
   border-top: 1px solid var(--border-color);
   display: flex;
   justify-content: space-around;
   align-items: center;
   z-index: 990;
-  box-shadow: 0 -3px 12px rgba(0,0,0,0.6);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
 }
 .nav-item {
   flex: 1;
@@ -563,7 +562,7 @@ td {
   background: transparent;
   border: none;
   border-top: 3px solid transparent;
-  color: var(--on-surface-variant);
+  color: #64748b;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -581,29 +580,29 @@ td {
 .nav-item.active {
   color: var(--primary);
   border-top-color: var(--primary);
-  background: linear-gradient(180deg, rgba(136,217,130,0.08) 0%, transparent 100%);
+  background: rgba(22, 163, 74, 0.06);
 }
-.nav-item:active { background: var(--surface-high); }
+.nav-item:active { background: #f1f5f9; }
 
 /* Badges */
 .badge-tag {
   display: inline-block;
   padding: 3px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.badge-green { background: #003909; color: #a3f69c; border: 1px solid #1b5e20; }
-.badge-yellow { background: #423000; color: #fde047; border: 1px solid #713f12; }
-.badge-red { background: #490005; color: #ffb4ab; border: 1px solid #93000a; }
+.badge-green { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+.badge-yellow { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+.badge-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
 
 /* Modals */
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.8);
+  background: rgba(15, 23, 42, 0.6);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
@@ -612,15 +611,15 @@ td {
   padding: 16px;
 }
 .modal {
-  background: var(--surface);
-  border: 1px solid var(--border-highlight);
-  border-radius: 4px;
-  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  max-width: 480px;
   width: 100%;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 20px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.12);
+  padding: 22px;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
 }
 .modal-actions {
   display: flex;
@@ -648,25 +647,25 @@ td {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-dim);
+  background: var(--bg-app);
   padding: 16px;
 }
 .login-card {
-  background: var(--surface);
-  padding: 32px 24px;
-  border-radius: 4px;
+  background: #ffffff;
+  padding: 36px 28px;
+  border-radius: 12px;
   width: 100%;
   max-width: 380px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04);
   border: 1px solid var(--border-color);
 }
 .login-logo {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid var(--border-highlight);
-  background: var(--surface-lowest);
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+  background: #ffffff;
 }
 </style>
 </head>
@@ -675,10 +674,9 @@ td {
 <!-- Login Screen -->
 <div id="loginScreen">
   <div class="login-card">
-    <div style="text-align:center;margin-bottom:20px">
+    <div style="text-align:center;margin-bottom:24px">
       <img src="logo.jpeg" alt="Logo Kasirku" class="login-logo">
-      <h1 style="font-size:20px;margin-top:12px;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:0.04em">Kasirku POS</h1>
-      <p style="font-size:12px;color:var(--on-surface-variant);margin-top:2px">Sistem Kasir Offline-First & Google Sheets</p>
+      <h1 style="font-size:24px;margin-top:14px;color:var(--text-main);font-weight:800;letter-spacing:-0.01em">Kasirku</h1>
     </div>
     
     <label>User ID</label>
@@ -689,7 +687,7 @@ td {
     
     <div id="loginMsg" class="msg"></div>
     
-    <button class="btn-success" style="width:100%;padding:14px;font-size:15px;margin-top:10px" onclick="doLogin()">MASUK KE SISTEM</button>
+    <button class="btn-success" style="width:100%;padding:14px;font-size:15px;margin-top:10px" onclick="doLogin()">Masuk</button>
   </div>
 </div>
 
@@ -732,7 +730,7 @@ td {
             <span>Omzet Hari Ini</span>
             <span style="color:var(--primary)">💰</span>
           </div>
-          <div class="dash-card-val" style="color:#a3f69c" id="dashOmzet">Rp 0</div>
+          <div class="dash-card-val" style="color:var(--primary)" id="dashOmzet">Rp 0</div>
           <div class="dash-card-sub" id="dashTrxCount">0 Transaksi selesai</div>
         </div>
 
@@ -877,7 +875,7 @@ td {
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-color)">
           <div>
             <div style="display:flex;align-items:center;gap:8px">
-              <h2 style="font-size:16px;font-weight:800;color:#fff;margin:0;text-transform:uppercase;letter-spacing:0.04em">Daftar Barang & Stok</h2>
+              <h2 style="font-size:16px;font-weight:800;color:var(--text-main);margin:0;text-transform:uppercase;letter-spacing:0.04em">Daftar Barang & Stok</h2>
               <span id="totalProductCount" class="badge-tag badge-green">0 Barang</span>
             </div>
             <p style="font-size:12px;color:var(--on-surface-variant);margin-top:2px">Kelola data harga jual dan jumlah stok barang toko</p>
@@ -900,8 +898,7 @@ td {
       <!-- 1. PENGATURAN AKUN KASIR (CRUD) -->
       <div id="adminUserBox" class="box">
         <div class="box-title">
-          <span>Pengaturan Akun & Kasir (CRUD)</span>
-          <span style="font-size:11px;color:var(--primary);text-transform:none">Otomatis Sinkron ke Spreadsheet</span>
+          <span>Pengaturan Akun</span>
         </div>
         <div class="row">
           <div>
@@ -950,7 +947,7 @@ td {
         </div>
 
         <div style="margin-top:14px;background:var(--surface-lowest);padding:12px;border-radius:4px;border:1px solid var(--border-color);font-size:12px;color:var(--on-surface-variant)">
-          <div style="font-weight:800;color:var(--primary);margin-bottom:4px">📋 Panduan 1 Menit Menghubungkan Google Spreadsheet:</div>
+          <div style="font-weight:800;color:var(--primary);margin-bottom:4px">Panduan Menghubungkan Google Spreadsheet:</div>
           <ol style="margin-left:16px;line-height:1.6">
             <li>Buka <b>sheets.new</b> di browser untuk membuat spreadsheet baru.</li>
             <li>Klik menu <b>Ekstensi</b> &gt; <b>Apps Script</b>, tempel kode dari <code>Kasir-Warung-Apps-Script.js</code>, lalu Simpan.</li>
@@ -1041,7 +1038,7 @@ td {
 <div id="productModal" class="modal-overlay hidden" onclick="if(event.target===this)closeProductModal()">
   <div class="modal">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-color)">
-      <h3 id="formTitle" style="font-size:16px;font-weight:800;color:#fff;margin:0;text-transform:uppercase;letter-spacing:0.04em">Tambah Barang Baru</h3>
+      <h3 id="formTitle" style="font-size:16px;font-weight:800;color:var(--text-main);margin:0;text-transform:uppercase;letter-spacing:0.04em">Tambah Barang Baru</h3>
       <button type="button" onclick="closeProductModal()" style="background:none;border:none;font-size:24px;color:var(--on-surface-variant);cursor:pointer;padding:0 6px;line-height:1">&times;</button>
     </div>
 
@@ -1493,9 +1490,9 @@ function renderDashboard() {
       elLowBox.innerHTML = `
         <div style="max-height:180px;overflow-y:auto">
           ${lowList.map(p => `
-            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06)">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border-color)">
               <div>
-                <b style="font-size:13px;color:#fff">${esc(p.name)}</b>
+                <b style="font-size:13px;color:var(--text-main)">${esc(p.name)}</b>
                 <div style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(p.price)}</div>
               </div>
               <span class="badge-tag ${Number(p.stock) <= 0 ? 'badge-red' : 'badge-yellow'}">
@@ -1630,17 +1627,17 @@ function renderCart() {
         ${cartData.map((c, i) => `
           <tr>
             <td>
-              <b style="color:#fff">${esc(c.name)}</b><br>
+              <b style="color:var(--text-main)">${esc(c.name)}</b><br>
               <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)}</span>
             </td>
             <td style="text-align:center">
               <div class="qty-stepper">
                 <button type="button" class="qty-btn" onclick="changeCartQty(${i}, -1)">-</button>
-                <span style="font-weight:700;min-width:24px;color:#fff">${c.qty}</span>
+                <span style="font-weight:700;min-width:24px;color:var(--text-main)">${c.qty}</span>
                 <button type="button" class="qty-btn" onclick="changeCartQty(${i}, 1)">+</button>
               </div>
             </td>
-            <td style="text-align:right" class="price-cell"><b style="color:#a3f69c">Rp ${rupiah(c.price * c.qty)}</b></td>
+            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(c.price * c.qty)}</b></td>
             <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
           </tr>
         `).join('')}
@@ -1836,7 +1833,7 @@ function renderProductList() {
           return `
             <tr>
               <td>
-                <div style="font-weight:800;font-size:14px;color:#fff">${esc(p.name)}</div>
+                <div style="font-weight:800;font-size:14px;color:var(--text-main)">${esc(p.name)}</div>
                 <div style="font-size:11px;color:var(--on-surface-variant);margin-top:2px">
                   ${p.code ? `<span style="background:var(--surface-lowest);padding:1px 6px;border-radius:2px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
                   ${p.cost > 0 ? `<span style="margin-left:6px;color:#8a9485">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
