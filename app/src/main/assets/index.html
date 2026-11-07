@@ -61,6 +61,7 @@ button:active{transform:scale(.98)}
 .product-card .p-name{font-weight:700;font-size:14px;color:#0f172a;line-height:1.2}
 .product-card .p-price{font-weight:800;font-size:15px;color:#1e3a8a;margin-top:6px}
 .product-card .p-stock{font-size:11px;color:#64748b;margin-top:2px}
+.product-card .p-stock.low{color:#dc2626;font-weight:700}
 
 /* Cart & Checkout */
 .cart-wrap{max-height:260px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:8px}
@@ -243,37 +244,23 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
     <!-- TAB 3: BARANG & STOK -->
     <section id="barangTab" class="tab hidden">
       <div class="box">
-        <div id="formTitle" class="box-title">Tambah Barang Baru</div>
-        <input type="hidden" id="editIndex">
-        <div class="row">
-          <div><label>Barcode / Kode</label><input id="itemCode" placeholder="Contoh: 899123456001"></div>
-          <div><label>Nama Barang</label><input id="itemName" placeholder="Contoh: Gula Pasir 1kg"></div>
-        </div>
-        <div class="row">
-          <div><label>Harga Jual (Rp)</label><input id="itemPrice" type="number" min="0"></div>
-          <div><label>Harga Modal (Rp)</label><input id="itemCost" type="number" min="0"></div>
-          <div><label>Satuan</label>
-            <select id="itemUnit">
-              <option value="PCS">PCS</option>
-              <option value="KG">KG</option>
-              <option value="Liter">Liter</option>
-              <option value="Bungkus">Bungkus</option>
-              <option value="Karung">Karung</option>
-            </select>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #e2e8f0">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin:0">Daftar Barang & Stok</h2>
+              <span id="totalProductCount" style="font-size:12px;padding:3px 9px;border-radius:12px;background:#e2e8f0;color:#334155;font-weight:700">0 Barang</span>
+            </div>
+            <p style="font-size:13px;color:#64748b;margin-top:2px">Kelola harga jual dan jumlah stok barang warung</p>
           </div>
-          <div><label>Jumlah Stok</label><input id="itemStock" type="number" min="0" step=".25"></div>
-          <div><label>Batas Stok Minim</label><input id="itemMinStock" type="number" min="0" step=".25" value="2"></div>
+          <button class="btn-success" style="padding:10px 18px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;gap:6px" onclick="openAddProductModal()">
+            <span>+ Tambah Barang Baru</span>
+          </button>
         </div>
-        <div class="row">
-          <button class="btn-primary" onclick="saveItem()">Simpan Barang</button>
-          <button class="btn-light" onclick="clearForm()">Kosongkan Form</button>
-        </div>
-        <div id="itemMsg" class="msg"></div>
-      </div>
 
-      <div class="box">
-        <div class="box-title">Daftar Barang & Sisa Stok</div>
-        <input id="searchProduct" placeholder="Cari nama barang / barcode..." oninput="renderProductList()">
+        <div style="margin-bottom:14px">
+          <input id="searchProduct" placeholder="🔍 Ketik nama barang untuk mencari..." oninput="renderProductList()" style="margin-bottom:0;font-size:15px;padding:11px 14px;background:#f8fafc">
+        </div>
+
         <div id="productView" style="overflow-x:auto"></div>
       </div>
     </section>
@@ -383,6 +370,77 @@ td{padding:8px;border-bottom:1px solid #e2e8f0;vertical-align:middle}
       </div>
     </section>
   </main>
+</div>
+
+<!-- Modal Tambah / Edit Barang -->
+<div id="productModal" class="modal-overlay hidden" onclick="if(event.target===this)closeProductModal()">
+  <div class="modal" style="max-width:480px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid #e2e8f0">
+      <h3 id="formTitle" style="font-size:18px;font-weight:800;color:#0f172a;margin:0">Tambah Barang Baru</h3>
+      <button type="button" onclick="closeProductModal()" style="background:none;border:none;font-size:24px;color:#64748b;cursor:pointer;padding:0 6px;line-height:1">&times;</button>
+    </div>
+
+    <input type="hidden" id="editIndex">
+
+    <div style="margin-bottom:12px">
+      <label style="font-weight:700;color:#1e293b;font-size:14px">Nama Barang <span style="color:#dc2626">*</span></label>
+      <input id="itemName" placeholder="Contoh: Beras Ramos 5kg, Telur 1kg..." style="font-size:15px;padding:11px">
+    </div>
+
+    <div class="row" style="gap:10px">
+      <div>
+        <label style="font-weight:700;color:#1e293b;font-size:14px">Harga Jual (Rp) <span style="color:#dc2626">*</span></label>
+        <input id="itemPrice" type="number" min="0" placeholder="0" style="font-size:16px;font-weight:700;color:#1e3a8a;padding:11px">
+      </div>
+      <div>
+        <label style="font-weight:700;color:#1e293b;font-size:14px">Jumlah Stok</label>
+        <input id="itemStock" type="number" min="0" step="any" placeholder="0" style="font-size:16px;font-weight:700;padding:11px">
+      </div>
+    </div>
+
+    <div class="row" style="gap:10px">
+      <div>
+        <label style="font-weight:700;color:#1e293b;font-size:14px">Satuan</label>
+        <select id="itemUnit" style="font-size:15px;padding:11px">
+          <option value="PCS">PCS (Biji / Satuan)</option>
+          <option value="Bungkus">Bungkus</option>
+          <option value="KG">KG (Kilogram)</option>
+          <option value="Liter">Liter</option>
+          <option value="Karung">Karung</option>
+          <option value="Dus">Dus / Karton</option>
+          <option value="Botol">Botol</option>
+          <option value="Renceng">Renceng</option>
+          <option value="Porsi">Porsi</option>
+          <option value="Butir">Butir</option>
+          <option value="Pack">Pack</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-weight:700;color:#475569;font-size:13px">Harga Modal (Rp) <span style="font-size:11px;color:#64748b;font-weight:normal">(Opsional)</span></label>
+        <input id="itemCost" type="number" min="0" placeholder="0" style="font-size:15px;padding:11px">
+      </div>
+    </div>
+
+    <div style="margin-top:6px;padding-top:10px;border-top:1px dashed #cbd5e1">
+      <div class="row" style="gap:10px">
+        <div>
+          <label style="font-weight:700;color:#475569;font-size:13px">Barcode / Kode <span style="font-size:11px;color:#64748b;font-weight:normal">(Opsional)</span></label>
+          <input id="itemCode" placeholder="Scan barcode jika ada" style="font-size:14px;padding:10px">
+        </div>
+        <div>
+          <label style="font-weight:700;color:#475569;font-size:13px">Peringatan Stok Kurang Dari</label>
+          <input id="itemMinStock" type="number" min="0" value="2" style="font-size:14px;padding:10px">
+        </div>
+      </div>
+    </div>
+
+    <div id="itemMsg" class="msg"></div>
+
+    <div style="margin-top:16px;display:flex;gap:10px">
+      <button class="btn-success" style="flex:2;padding:13px;font-size:16px;font-weight:800;border-radius:8px" onclick="saveItem()">SIMPAN BARANG</button>
+      <button class="btn-light" style="flex:1;padding:13px;font-size:14px;border-radius:8px" onclick="closeProductModal()">Batal</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal Struk -->
@@ -1020,37 +1078,76 @@ function renderTransactionList() {
   `;
 }
 
+function openAddProductModal() {
+  clearForm();
+  const ft = document.getElementById('formTitle');
+  if (ft) ft.textContent = 'Tambah Barang Baru';
+  const m = document.getElementById('productModal');
+  if (m) m.classList.remove('hidden');
+  const n = document.getElementById('itemName');
+  if (n) setTimeout(() => n.focus(), 80);
+}
+
+function closeProductModal() {
+  const m = document.getElementById('productModal');
+  if (m) m.classList.add('hidden');
+  clearForm();
+}
+
 // Master Barang
 function renderProductList() {
   const el = document.getElementById('productView');
   if (!el) return;
-  const q = (document.getElementById('searchProduct') ? document.getElementById('searchProduct').value : '').trim().toLowerCase();
+  const countBadge = document.getElementById('totalProductCount');
+  if (countBadge) countBadge.textContent = productData.length + ' Barang';
 
+  const q = (document.getElementById('searchProduct') ? document.getElementById('searchProduct').value : '').trim().toLowerCase();
   const list = productData.filter(p => !q || String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase().includes(q));
 
   if (!list.length) {
-    el.innerHTML = '<p style="padding:20px;text-align:center;color:#64748b">Belum ada barang di daftar</p>';
+    el.innerHTML = '<div style="padding:32px 16px;text-align:center;color:#64748b"><p style="font-size:16px;font-weight:700">Barang tidak ditemukan</p><p style="font-size:13px;margin-top:4px">Klik tombol <b>+ Tambah Barang Baru</b> di atas untuk menambahkan barang.</p></div>';
     return;
   }
 
   el.innerHTML = `
     <table>
       <thead>
-        <tr><th>Kode</th><th>Nama Barang</th><th>Harga Jual</th><th>Harga Modal</th><th>Stok</th><th>Aksi</th></tr>
+        <tr>
+          <th style="min-width:180px">Nama Barang</th>
+          <th style="min-width:120px">Harga Jual</th>
+          <th style="min-width:110px">Sisa Stok</th>
+          <th style="width:130px;text-align:center">Pilihan</th>
+        </tr>
       </thead>
       <tbody>
         ${list.map((p) => {
           const idx = productData.indexOf(p);
+          const isLow = Number(p.stock) <= Number(p.min || 0);
+          const isZero = Number(p.stock) <= 0;
           return `
             <tr>
-              <td><code>${esc(p.code || '')}</code></td>
-              <td><b>${esc(p.name)}</b></td>
-              <td>Rp ${rupiah(p.price)}</td>
-              <td>Rp ${rupiah(p.cost)}</td>
-              <td><b style="color:${Number(p.stock) <= Number(p.min || 0) ? '#b91c1c' : '#15803d'}">${qtyText(p.stock, p.unit)}</b></td>
               <td>
-                <button class="btn-light" style="padding:6px 10px;font-size:12px" onclick="editProduct(${idx})">Edit</button>
-                <button class="btn-danger" style="padding:6px 10px;font-size:12px" onclick="delProduct(${idx})">Hapus</button>
+                <div style="font-weight:800;font-size:15px;color:#0f172a">${esc(p.name)}</div>
+                <div style="font-size:12px;color:#64748b;margin-top:2px">
+                  ${p.code ? `<span style="background:#f1f5f9;padding:1px 6px;border-radius:4px;font-family:monospace;font-size:11px">${esc(p.code)}</span>` : ''}
+                  ${p.cost > 0 ? `<span style="margin-left:6px;color:#94a3b8">Modal: Rp ${rupiah(p.cost)}</span>` : ''}
+                </div>
+              </td>
+              <td>
+                <b style="font-size:16px;color:#1e3a8a">Rp ${rupiah(p.price)}</b>
+              </td>
+              <td>
+                ${isZero
+                  ? '<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800;background:#fee2e2;color:#b91c1c">HABIS</span>'
+                  : (isLow
+                    ? `<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#fef3c7;color:#b45309">${qtyText(p.stock, p.unit)} (Menipis)</span>`
+                    : `<span style="display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#dcfce7;color:#15803d">${qtyText(p.stock, p.unit)}</span>`
+                  )
+                }
+              </td>
+              <td style="text-align:center">
+                <button class="btn-light" style="padding:6px 12px;font-size:13px;font-weight:700;border-radius:6px;margin-right:4px" onclick="editProduct(${idx})">Ubah</button>
+                <button class="btn-danger" style="padding:6px 10px;font-size:13px;font-weight:700;border-radius:6px" onclick="delProduct(${idx})">Hapus</button>
               </td>
             </tr>
           `;
@@ -1072,15 +1169,15 @@ function saveItem() {
   const ei = edit && edit.value !== '' ? Number(edit.value) : -1;
 
   if (!name) return showMessage('itemMsg', 'Nama barang wajib diisi', 'err');
+  if (price <= 0) return showMessage('itemMsg', 'Harga jual harus lebih dari 0', 'err');
 
   const obj = { code: code || ('P' + Date.now()), name, price, cost, stock, unit, min };
   if (ei >= 0 && productData[ei]) productData[ei] = obj; else productData.push(obj);
 
-  clearForm();
+  closeProductModal();
   saveLocal();
   renderProductList();
   renderQuickGrid();
-  showMessage('itemMsg', 'Barang berhasil disimpan', 'ok');
 
   if (isNetworkOnline()) {
     cloudCall({ action: 'saveProducts', token: getToken(), products: productData });
@@ -1093,7 +1190,9 @@ function clearForm() {
     if (e) e.value = '';
   });
   const m = document.getElementById('itemMinStock'); if (m) m.value = '2';
+  const u = document.getElementById('itemUnit'); if (u) u.value = 'PCS';
   const e = document.getElementById('editIndex'); if (e) e.value = '';
+  const msg = document.getElementById('itemMsg'); if (msg) msg.style.display = 'none';
   const ft = document.getElementById('formTitle'); if (ft) ft.textContent = 'Tambah Barang Baru';
 }
 
@@ -1107,12 +1206,18 @@ function editProduct(i) {
   document.getElementById('itemUnit').value = p.unit || 'PCS';
   document.getElementById('itemMinStock').value = p.min || 2;
   document.getElementById('editIndex').value = String(i);
-  document.getElementById('formTitle').textContent = 'Edit Barang: ' + p.name;
-  showTab('barangTab');
+  const ft = document.getElementById('formTitle');
+  if (ft) ft.textContent = 'Ubah Barang: ' + p.name;
+  const m = document.getElementById('productModal');
+  if (m) m.classList.remove('hidden');
+  const n = document.getElementById('itemName');
+  if (n) setTimeout(() => n.focus(), 80);
 }
 
 function delProduct(i) {
-  if (!confirm('Hapus barang ini dari daftar?')) return;
+  const p = productData[i];
+  const name = p ? p.name : 'barang ini';
+  if (!confirm('Hapus ' + name + ' dari daftar barang?')) return;
   productData.splice(i, 1);
   saveLocal();
   renderProductList();
