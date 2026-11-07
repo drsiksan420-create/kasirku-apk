@@ -701,6 +701,54 @@ td {
   border: 1px solid #166534 !important;
 }
 
+.qty-val {
+  font-weight: 800;
+  min-width: 26px;
+  text-align: center;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px dashed #cbd5e1;
+  transition: all 0.15s ease;
+  font-size: 13px;
+  user-select: none;
+}
+.qty-val:hover {
+  background: #f1f5f9;
+  border-color: var(--primary);
+}
+
+.cart-frac-row {
+  display: flex;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.frac-btn {
+  background: #ffffff !important;
+  color: #166534 !important;
+  border: 1px solid #86efac !important;
+  border-radius: 3px !important;
+  padding: 1px 4px !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  cursor: pointer;
+  min-width: 22px;
+  box-shadow: none !important;
+  transition: all 0.1s ease;
+}
+.frac-btn:hover {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+}
+.frac-btn.active {
+  background: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
+}
+
 
 /* Total Display */
 .total-box {
@@ -1103,7 +1151,6 @@ td {
         <span id="syncText">Online</span>
       </div>
       <span id="currentUserLabel" class="user-label"></span>
-      <button class="btn-logout" onclick="doLogout()">KELUAR</button>
     </div>
   </header>
 
@@ -1405,6 +1452,17 @@ td {
         </div>
         <input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreData(event)">
       </div>
+
+      <!-- 6. KELUAR DARI APLIKASI (LOGOUT) -->
+      <div class="box" style="border:1px solid #fca5a5;background:#fef2f2">
+        <div class="box-title" style="color:var(--error);border-bottom:1px solid #fee2e2">Keluar Akun (Logout)</div>
+        <p style="font-size:13px;color:#475569;margin-bottom:12px">
+          Sedang masuk sebagai: <b id="settingsUserLabel" style="color:#0f172a">-</b>
+        </p>
+        <button type="button" class="btn-danger" style="width:100%;padding:14px;font-size:14px;font-weight:800;letter-spacing:0.04em" onclick="doLogout()">
+          KELUAR DARI APLIKASI
+        </button>
+      </div>
     </section>
   </main>
 
@@ -1508,6 +1566,70 @@ td {
       <button type="button" class="btn-receipt-print" onclick="printReceiptDirect()">PRINT</button>
       <button type="button" class="btn-receipt-share" onclick="shareReceipt()">SIMPAN / SHARE</button>
       <button type="button" class="btn-danger" style="flex:0 0 42px;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center" title="Tutup" onclick="closeReceipt()">&times;</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Transaksi -->
+<div id="editTrxModal" class="modal-overlay hidden" style="background:rgba(15,23,42,0.75);backdrop-filter:blur(3px)">
+  <div class="modal" style="background:#ffffff;max-width:520px;width:95%;padding:18px 16px;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,0.25);max-height:90vh;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:14px">
+      <div>
+        <div style="font-size:16px;font-weight:900;color:#0f172a">Koreksi / Edit Transaksi</div>
+        <div id="editTrxSub" style="font-size:12px;color:#64748b">No. Struk: -</div>
+      </div>
+      <button type="button" class="btn-danger" style="padding:4px 10px;font-size:14px" onclick="closeEditTransaction()">&times;</button>
+    </div>
+
+    <!-- Info Transaksi -->
+    <div style="background:#f8fafc;padding:10px 12px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:12px;font-size:12.5px;display:flex;gap:12px;flex-wrap:wrap">
+      <div>Waktu: <b id="editTrxTime">-</b></div>
+      <div>Kasir: <b id="editTrxCashier">-</b></div>
+      <div>Metode: 
+        <select id="editTrxPayment" style="display:inline-block;width:auto;padding:2px 8px;margin:0;font-size:12px">
+          <option value="Tunai">Tunai</option>
+          <option value="QRIS">QRIS</option>
+          <option value="Transfer">Transfer</option>
+          <option value="Hutang">Hutang</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Daftar Barang yang Disesuaikan -->
+    <div style="font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;margin-bottom:6px">Daftar Barang Transaksi:</div>
+    <div id="editTrxItemsList" style="margin-bottom:12px"></div>
+
+    <!-- Tambah Barang Baru ke Transaksi ini -->
+    <div style="background:#f1f5f9;padding:8px 10px;border-radius:6px;display:flex;gap:6px;align-items:center;margin-bottom:14px">
+      <select id="editTrxAddProductSelect" style="margin:0;font-size:12px;flex:1">
+        <option value="">+ Tambah barang ke transaksi ini...</option>
+      </select>
+      <button type="button" class="btn-primary" style="padding:6px 12px;font-size:11px" onclick="editTrxAddSelectedProduct()">Tambah</button>
+    </div>
+
+    <!-- Total & Uang -->
+    <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:12px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:800;color:#166534">TOTAL BARU:</span>
+        <b id="editTrxTotalDisplay" style="font-size:22px;color:#15803d">Rp 0</b>
+      </div>
+      <div id="editTrxCashBox" style="margin-top:8px;padding-top:8px;border-top:1px dashed #86efac;display:flex;gap:10px;align-items:center">
+        <div style="flex:1">
+          <label style="margin:0;font-size:11px;color:#166534">Uang Tunai Diterima:</label>
+          <input id="editTrxCashInput" type="number" min="0" style="margin:2px 0 0;padding:6px 8px;font-size:13px" oninput="renderEditTrxChange()">
+        </div>
+        <div style="flex:1;text-align:right">
+          <div style="font-size:11px;font-weight:800;color:#166534">Kembalian:</div>
+          <b id="editTrxChangeDisplay" style="font-size:16px;color:#15803d">Rp 0</b>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn-primary" style="flex:2;padding:12px;font-size:13px" onclick="saveEditTransaction()">SIMPAN PERUBAHAN</button>
+      <button type="button" class="btn-receipt-print" style="flex:1;padding:12px;font-size:13px" onclick="printReceiptForCurrentEdit()">CETAK STRUK</button>
+      <button type="button" class="btn-danger" style="flex:1;padding:12px;font-size:13px" onclick="deleteCurrentEditTransaction()">BATALKAN / HAPUS</button>
     </div>
   </div>
 </div>
@@ -1921,7 +2043,7 @@ function renderDashboard() {
                   <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b></td>
                   <td>${esc(s.payment)}</td>
                   <td>
-                    <button class="btn-light" style="padding:4px 8px;font-size:11px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
+                    <button class="btn-light" style="padding:4px 8px;font-size:11px;font-weight:700" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Cetak Struk</button>
                   </td>
                 </tr>
               `).join('')}
@@ -2073,15 +2195,48 @@ function addToCart(idx, qty = 1) {
   renderCart();
 }
 
+function setCartQty(i, qty) {
+  if (!cartData[i]) return;
+  const val = Number(parseFloat(qty).toFixed(2));
+  if (val <= 0) {
+    removeCart(i);
+  } else {
+    cartData[i].qty = val;
+    renderCart();
+  }
+}
+
 function changeCartQty(i, delta) {
   if (!cartData[i]) return;
-  const newQty = cartData[i].qty + delta;
+  const cur = Number(cartData[i].qty);
+  let newQty;
+  if (delta > 0) {
+    if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
+    else newQty = Number((cur + 1).toFixed(2));
+  } else {
+    if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
+    else if (cur <= 0.25) newQty = 0;
+    else newQty = Number((cur - 1).toFixed(2));
+  }
   if (newQty <= 0) {
     removeCart(i);
   } else {
     cartData[i].qty = newQty;
     renderCart();
   }
+}
+
+function editCartQtyDirect(i) {
+  const item = cartData[i];
+  if (!item) return;
+  const res = prompt(`Ubah jumlah "${item.name}":\nKetik angka jumlah (misal: 0.25, 0.5, 1, 2, dll):`, item.qty);
+  if (res === null) return;
+  const num = parseFloat(res.replace(',', '.').trim());
+  if (isNaN(num) || num <= 0) {
+    alert('Masukkan angka jumlah yang valid.');
+    return;
+  }
+  setCartQty(i, num);
 }
 
 function clearCart() {
@@ -2104,31 +2259,37 @@ function renderCart() {
   el.innerHTML = `
     <table class="cart-table">
       <thead>
-        <tr><th>Barang</th><th style="width:100px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
+        <tr><th>Barang</th><th style="width:115px;text-align:center">Jumlah</th><th style="text-align:right">Subtotal</th><th style="width:30px"></th></tr>
       </thead>
       <tbody>
         ${cartData.map((c, i) => `
           <tr>
             <td>
               <b style="color:var(--text-main)">${esc(c.name)}</b><br>
-              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)}</span>
+              <span style="font-size:11px;color:var(--on-surface-variant)">Rp ${rupiah(c.price)} / ${esc(c.unit || 'PCS')}</span>
             </td>
             <td style="text-align:center">
               <div class="qty-stepper">
                 <button type="button" class="qty-btn minus" onclick="changeCartQty(${i}, -1)">-</button>
-                <span style="font-weight:700;min-width:24px;color:var(--text-main)">${c.qty}</span>
+                <span class="qty-val" title="Klik untuk ketik jumlah langsung" onclick="editCartQtyDirect(${i})">${c.qty}</span>
                 <button type="button" class="qty-btn plus" onclick="changeCartQty(${i}, 1)">+</button>
               </div>
+              <div class="cart-frac-row" title="Pilih takaran cepat">
+                <button type="button" class="frac-btn ${c.qty === 0.25 ? 'active' : ''}" onclick="setCartQty(${i}, 0.25)">¼</button>
+                <button type="button" class="frac-btn ${c.qty === 0.5 ? 'active' : ''}" onclick="setCartQty(${i}, 0.5)">½</button>
+                <button type="button" class="frac-btn ${c.qty === 0.75 ? 'active' : ''}" onclick="setCartQty(${i}, 0.75)">¾</button>
+                <button type="button" class="frac-btn ${c.qty === 1 ? 'active' : ''}" onclick="setCartQty(${i}, 1)">1</button>
+              </div>
             </td>
-            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(c.price * c.qty)}</b></td>
-            <td><button class="btn-danger" style="padding:2px 6px;font-size:11px" onclick="removeCart(${i})">x</button></td>
+            <td style="text-align:right" class="price-cell"><b style="color:var(--primary)">Rp ${rupiah(Math.round(c.price * c.qty))}</b></td>
+            <td><button class="cart-del-btn" title="Hapus item" onclick="removeCart(${i})">&times;</button></td>
           </tr>
         `).join('')}
       </tbody>
     </table>
   `;
 
-  const total = cartData.reduce((s, c) => s + (c.price * c.qty), 0);
+  const total = Math.round(cartData.reduce((s, c) => s + (c.price * c.qty), 0));
   document.getElementById('totalView').textContent = rupiah(total);
   renderChange();
 }
@@ -2213,11 +2374,20 @@ async function checkout() {
   renderQuickGrid();
   updateSyncBadge();
 
-  // Tampilkan & Cetak
-  showReceipt(trx);
+  // Tampilkan & Cetak Struk
   lastReceipt = trx;
-  if (localStorage.getItem('kasir_auto_print_v1') === '1' && window.AndroidPrinter && AndroidPrinter.isConnected() === 'true') {
-    setTimeout(() => printReceiptDirectFor(trx), 250);
+  const isAutoPrint = (localStorage.getItem('kasir_auto_print_v1') === '1');
+  if (isAutoPrint && window.AndroidPrinter && typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() === 'true') {
+    printReceiptDirectFor(trx);
+    closeReceipt();
+  } else {
+    showReceipt(trx);
+    if (isAutoPrint && window.AndroidPrinter) {
+      setTimeout(() => {
+        printReceiptDirectFor(trx);
+        closeReceipt();
+      }, 350);
+    }
   }
 
   triggerAutoSync();
@@ -2246,7 +2416,7 @@ function renderTransactionList() {
     <div class="table-responsive">
       <table>
         <thead>
-          <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th>Struk</th></tr>
+          <tr><th>No. Struk</th><th>Waktu</th><th>Kasir</th><th>Total</th><th>Status GSheet</th><th>Aksi</th></tr>
         </thead>
         <tbody>
           ${list.slice(0, 80).map(s => `
@@ -2257,7 +2427,10 @@ function renderTransactionList() {
               <td><b style="color:var(--primary)">Rp ${rupiah(s.amount)}</b> (${esc(s.payment)})</td>
               <td>${s.synced ? '<span class="badge-tag badge-green">Tersinkron</span>' : '<span class="badge-tag badge-red">Tertunda</span>'}</td>
               <td>
-                <button class="btn-light" style="padding:5px 10px;font-size:12px" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Lihat</button>
+                <div style="display:flex;gap:4px">
+                  <button type="button" class="btn-light" style="padding:4px 8px;font-size:11px;font-weight:700" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Struk</button>
+                  <button type="button" class="btn-primary" style="padding:4px 8px;font-size:11px;font-weight:700" onclick="openEditTransaction('${esc(s.id)}')">Edit</button>
+                </div>
               </td>
             </tr>
           `).join('')}
@@ -2447,9 +2620,15 @@ function renderPengaturan() {
   const sp = document.getElementById('storePhone'); if (sp) sp.value = storeSettings.phone || '';
   const sf = document.getElementById('storeFooter'); if (sf) sf.value = storeSettings.footer || 'Terima Kasih\nAtas Kepercayaan Anda.';
 
+  const sul = document.getElementById('settingsUserLabel');
+  if (sul && currentUser) {
+    sul.textContent = (currentUser.name || currentUser.id) + ' (' + (currentUser.role || 'kasir') + ')';
+  }
+
   renderUserList();
   updateSyncBadge();
   checkAutoPrint();
+  autoConnectSavedPrinter();
 }
 
 // 1. Akun & Kasir CRUD
@@ -2766,23 +2945,52 @@ function refreshPrinters() {
   } catch(e) {}
 }
 
-function connectPrinter() {
+function connectPrinter(targetAddr) {
   const sel = document.getElementById('printerSelect');
-  const addr = sel ? sel.value : '';
+  const addr = targetAddr || (sel ? sel.value : '') || localStorage.getItem('kasir_printer_addr_v1');
   if (!addr) return alert('Pilih printer terlebih dahulu.');
   if (!window.AndroidPrinter) return alert('Fitur printer bluetooth berjalan di tablet/HP Android.');
 
-  const res = AndroidPrinter.connect(addr);
-  if (res === 'true') {
-    document.getElementById('printerStatus').textContent = 'Status: Terhubung ke ' + addr;
-    document.getElementById('printerStatus').style.borderLeftColor = 'var(--primary)';
-    localStorage.setItem('kasir_printer_addr_v1', addr);
-    alert('Printer berhasil terhubung!');
-  } else {
-    document.getElementById('printerStatus').textContent = 'Status: Gagal menghubungkan';
-    document.getElementById('printerStatus').style.borderLeftColor = 'var(--error)';
-    alert('Gagal menghubungkan printer. Pastikan printer hidup dan Bluetooth aktif.');
+  try {
+    const res = String(AndroidPrinter.connect(addr) || '');
+    const isOk = res === 'OK' || res === 'true' || (typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() === 'true');
+    const st = document.getElementById('printerStatus');
+    if (isOk) {
+      if (st) {
+        st.textContent = 'Status: Terhubung ke ' + addr;
+        st.style.borderLeftColor = 'var(--primary)';
+      }
+      localStorage.setItem('kasir_printer_addr_v1', addr);
+      if (!targetAddr) alert('Printer berhasil terhubung!');
+      return true;
+    } else {
+      if (st) {
+        st.textContent = 'Status: Gagal menghubungkan (' + res + ')';
+        st.style.borderLeftColor = 'var(--error)';
+      }
+      if (!targetAddr) alert('Gagal menghubungkan printer: ' + res + '\nPastikan printer hidup dan Bluetooth aktif.');
+      return false;
+    }
+  } catch(e) {
+    if (!targetAddr) alert('Error koneksi printer: ' + e.message);
+    return false;
   }
+}
+
+function autoConnectSavedPrinter() {
+  try {
+    const addr = localStorage.getItem('kasir_printer_addr_v1');
+    if (addr && window.AndroidPrinter && typeof AndroidPrinter.isConnected === 'function') {
+      if (AndroidPrinter.isConnected() !== 'true') {
+        AndroidPrinter.connect(addr);
+        const st = document.getElementById('printerStatus');
+        if (st && AndroidPrinter.isConnected() === 'true') {
+          st.textContent = 'Status: Terhubung ke ' + addr;
+          st.style.borderLeftColor = 'var(--primary)';
+        }
+      }
+    }
+  } catch(e) {}
 }
 
 function disconnectPrinter() {
@@ -2969,7 +3177,10 @@ function printReceipt() { window.print(); }
 function printReceiptDirect() {
   if (!lastReceipt) return alert('Tidak ada transaksi.');
   if (window.AndroidPrinter && typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() === 'true') {
-    printReceiptDirectFor(lastReceipt);
+    const ok = printReceiptDirectFor(lastReceipt);
+    if (ok !== false) {
+      closeReceipt();
+    }
   } else {
     window.print();
   }
@@ -2999,23 +3210,313 @@ function printLastReceiptDirect() {
 
 function printReceiptDirectFor(trx) {
   if (!window.AndroidPrinter) {
-    return alert('Fitur cetak langsung ke printer Bluetooth berjalan di aplikasi Android.');
+    window.print();
+    return false;
   }
   const text = formatReceiptESC(trx);
   try {
+    const savedAddr = localStorage.getItem('kasir_printer_addr_v1');
+    if (typeof AndroidPrinter.isConnected === 'function' && AndroidPrinter.isConnected() !== 'true' && savedAddr) {
+      AndroidPrinter.connect(savedAddr);
+    }
     const rawBytes = [];
     rawBytes.push(0x1B, 0x40); // ESC @
     rawBytes.push(0x1B, 0x21, 0x00); // normal font
     for (let i = 0; i < text.length; i++) {
       rawBytes.push(text.charCodeAt(i) & 0xFF);
     }
+    rawBytes.push(0x0A, 0x0A, 0x0A); // feed 3 lines
     rawBytes.push(0x1D, 0x56, 0x42, 0x00); // Cut / feed
 
     const binStr = rawBytes.map(b => String.fromCharCode(b)).join('');
     const b64 = btoa(binStr);
     AndroidPrinter.printBase64(b64);
+    return true;
   } catch(e) {
     alert('Gagal mengirim ke printer: ' + e.message);
+    return false;
+  }
+}
+
+// ====================================================================
+// EDIT & KOREKSI TRANSAKSI
+// ====================================================================
+let editTrxDraft = null;
+
+function openEditTransaction(trxId) {
+  const trx = salesData.find(s => s.id === trxId);
+  if (!trx) return alert('Transaksi tidak ditemukan.');
+  
+  editTrxDraft = {
+    id: trx.id,
+    date: trx.date,
+    datetime: trx.datetime,
+    cashier: trx.cashier,
+    cashierName: trx.cashierName,
+    payment: trx.payment || 'Tunai',
+    cashReceived: trx.cashReceived != null ? trx.cashReceived : trx.amount,
+    synced: trx.synced,
+    items: (trx.items || []).map(it => ({
+      code: it.code || '',
+      name: it.name,
+      price: Number(it.price) || 0,
+      cost: Number(it.cost) || 0,
+      qty: Number(it.qty) || 1,
+      unit: it.unit || 'PCS'
+    }))
+  };
+
+  const sub = document.getElementById('editTrxSub');
+  if (sub) sub.textContent = 'No. Struk: ' + editTrxDraft.id;
+  const time = document.getElementById('editTrxTime');
+  if (time) time.textContent = editTrxDraft.datetime || editTrxDraft.date;
+  const cName = document.getElementById('editTrxCashier');
+  if (cName) cName.textContent = editTrxDraft.cashierName || editTrxDraft.cashier || 'Kasir';
+  const paySel = document.getElementById('editTrxPayment');
+  if (paySel) {
+    paySel.value = editTrxDraft.payment;
+    paySel.onchange = () => {
+      editTrxDraft.payment = paySel.value;
+      renderEditTrxModalView();
+    };
+  }
+
+  const addSel = document.getElementById('editTrxAddProductSelect');
+  if (addSel) {
+    addSel.innerHTML = '<option value="">+ Tambah barang ke transaksi...</option>' +
+      productData.map((p, idx) => `<option value="${idx}">${esc(p.name)} - Rp ${rupiah(p.price)}</option>`).join('');
+  }
+
+  renderEditTrxModalView();
+  const m = document.getElementById('editTrxModal');
+  if (m) m.classList.remove('hidden');
+}
+
+function closeEditTransaction() {
+  editTrxDraft = null;
+  const m = document.getElementById('editTrxModal');
+  if (m) m.classList.add('hidden');
+}
+
+function renderEditTrxModalView() {
+  if (!editTrxDraft) return;
+  const listEl = document.getElementById('editTrxItemsList');
+  if (!listEl) return;
+
+  if (!editTrxDraft.items.length) {
+    listEl.innerHTML = '<p style="color:var(--error);font-size:12.5px;padding:8px 0">Tidak ada barang dalam transaksi ini.</p>';
+  } else {
+    listEl.innerHTML = `
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead>
+          <tr style="border-bottom:1px solid #cbd5e1;color:#475569;text-align:left">
+            <th style="padding:6px 4px">Barang</th>
+            <th style="padding:6px 4px;text-align:center;width:115px">Qty</th>
+            <th style="padding:6px 4px;text-align:right">Subtotal</th>
+            <th style="padding:6px 4px;width:30px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${editTrxDraft.items.map((it, idx) => `
+            <tr style="border-bottom:1px solid #f1f5f9">
+              <td style="padding:6px 4px">
+                <b style="color:#0f172a">${esc(it.name)}</b>
+                <div style="font-size:11px;color:#64748b">Rp ${rupiah(it.price)} / ${esc(it.unit || 'PCS')}</div>
+              </td>
+              <td style="padding:6px 4px;text-align:center">
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn minus" onclick="changeEditTrxItemQty(${idx}, -1)">-</button>
+                  <span style="font-weight:700;min-width:24px;color:#0f172a">${it.qty}</span>
+                  <button type="button" class="qty-btn plus" onclick="changeEditTrxItemQty(${idx}, 1)">+</button>
+                </div>
+                <div class="cart-frac-row">
+                  <button type="button" class="frac-btn ${it.qty === 0.25 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.25)">¼</button>
+                  <button type="button" class="frac-btn ${it.qty === 0.5 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.5)">½</button>
+                  <button type="button" class="frac-btn ${it.qty === 0.75 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 0.75)">¾</button>
+                  <button type="button" class="frac-btn ${it.qty === 1 ? 'active' : ''}" onclick="setEditTrxItemQty(${idx}, 1)">1</button>
+                </div>
+              </td>
+              <td style="padding:6px 4px;text-align:right;font-weight:700;color:#15803d">
+                Rp ${rupiah(Math.round(it.price * it.qty))}
+              </td>
+              <td style="padding:6px 4px;text-align:center">
+                <button type="button" class="cart-del-btn" onclick="removeEditTrxItem(${idx})">&times;</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+
+  const total = Math.round(editTrxDraft.items.reduce((s, it) => s + (it.price * it.qty), 0));
+  const totalEl = document.getElementById('editTrxTotalDisplay');
+  if (totalEl) totalEl.textContent = 'Rp ' + rupiah(total);
+
+  const cashBox = document.getElementById('editTrxCashBox');
+  const isTunai = (editTrxDraft.payment === 'Tunai');
+  if (cashBox) cashBox.style.display = isTunai ? 'flex' : 'none';
+
+  const cashIn = document.getElementById('editTrxCashInput');
+  if (cashIn && !cashIn.value) {
+    cashIn.value = editTrxDraft.cashReceived || total;
+  }
+  renderEditTrxChange();
+}
+
+function changeEditTrxItemQty(idx, delta) {
+  if (!editTrxDraft || !editTrxDraft.items[idx]) return;
+  const cur = Number(editTrxDraft.items[idx].qty);
+  let newQty;
+  if (delta > 0) {
+    if (cur < 1) newQty = Number((cur + 0.25).toFixed(2));
+    else newQty = Number((cur + 1).toFixed(2));
+  } else {
+    if (cur <= 1 && cur > 0.25) newQty = Number((cur - 0.25).toFixed(2));
+    else if (cur <= 0.25) newQty = 0;
+    else newQty = Number((cur - 1).toFixed(2));
+  }
+  if (newQty <= 0) {
+    removeEditTrxItem(idx);
+  } else {
+    editTrxDraft.items[idx].qty = newQty;
+    renderEditTrxModalView();
+  }
+}
+
+function setEditTrxItemQty(idx, val) {
+  if (!editTrxDraft || !editTrxDraft.items[idx]) return;
+  editTrxDraft.items[idx].qty = val;
+  renderEditTrxModalView();
+}
+
+function removeEditTrxItem(idx) {
+  if (!editTrxDraft) return;
+  editTrxDraft.items.splice(idx, 1);
+  renderEditTrxModalView();
+}
+
+function editTrxAddSelectedProduct() {
+  if (!editTrxDraft) return;
+  const sel = document.getElementById('editTrxAddProductSelect');
+  if (!sel || !sel.value) return;
+  const p = productData[Number(sel.value)];
+  if (!p) return;
+  const ex = editTrxDraft.items.find(it => it.name === p.name);
+  if (ex) {
+    ex.qty = Number((ex.qty + 1).toFixed(2));
+  } else {
+    editTrxDraft.items.push({
+      code: p.code || '',
+      name: p.name,
+      price: Number(p.price) || 0,
+      cost: Number(p.cost) || 0,
+      qty: 1,
+      unit: p.unit || 'PCS'
+    });
+  }
+  sel.value = '';
+  renderEditTrxModalView();
+}
+
+function renderEditTrxChange() {
+  if (!editTrxDraft) return;
+  const total = Math.round(editTrxDraft.items.reduce((s, it) => s + (it.price * it.qty), 0));
+  const cashIn = document.getElementById('editTrxCashInput');
+  const val = Number(cashIn ? cashIn.value : 0);
+  const changeEl = document.getElementById('editTrxChangeDisplay');
+  if (changeEl) {
+    changeEl.textContent = 'Rp ' + rupiah(Math.max(0, val - total));
+    changeEl.style.color = (val < total) ? 'var(--error)' : 'var(--primary)';
+  }
+}
+
+function saveEditTransaction() {
+  if (!editTrxDraft) return;
+  const origTrx = salesData.find(s => s.id === editTrxDraft.id);
+  if (!origTrx) return alert('Transaksi tidak ditemukan.');
+  if (!editTrxDraft.items.length) return alert('Transaksi tidak boleh kosong. Gunakan tombol Batalkan / Hapus jika ingin membatalkan.');
+
+  const total = Math.round(editTrxDraft.items.reduce((s, it) => s + (it.price * it.qty), 0));
+  const isTunai = (editTrxDraft.payment === 'Tunai');
+  const cashVal = isTunai ? Number(document.getElementById('editTrxCashInput').value || total) : null;
+  if (isTunai && cashVal < total) {
+    return alert('Uang tunai kurang dari total tagihan.');
+  }
+
+  // Sesuaikan stok produk
+  const oldQtyMap = {};
+  (origTrx.items || []).forEach(it => {
+    oldQtyMap[it.name] = (oldQtyMap[it.name] || 0) + Number(it.qty);
+  });
+  const newQtyMap = {};
+  editTrxDraft.items.forEach(it => {
+    newQtyMap[it.name] = (newQtyMap[it.name] || 0) + Number(it.qty);
+  });
+
+  const allNames = new Set([...Object.keys(oldQtyMap), ...Object.keys(newQtyMap)]);
+  allNames.forEach(name => {
+    const oldQ = oldQtyMap[name] || 0;
+    const newQ = newQtyMap[name] || 0;
+    const diff = Number((newQ - oldQ).toFixed(2));
+    const prod = productData.find(p => p.name === name);
+    if (prod && diff !== 0) {
+      prod.stock = Number((Number(prod.stock) - diff).toFixed(2));
+    }
+  });
+
+  origTrx.items = editTrxDraft.items.map(it => ({ ...it }));
+  origTrx.payment = editTrxDraft.payment;
+  origTrx.amount = total;
+  origTrx.profit = editTrxDraft.items.reduce((s, it) => s + (it.price - (it.cost || 0)) * it.qty, 0);
+  origTrx.cashReceived = cashVal;
+  origTrx.change = isTunai ? Math.max(0, cashVal - total) : null;
+  origTrx.synced = false;
+
+  const outIdx = outboxData.findIndex(o => o.id === origTrx.id);
+  if (outIdx !== -1) {
+    outboxData[outIdx] = { ...origTrx };
+  } else {
+    outboxData.push({ ...origTrx });
+  }
+
+  saveLocal();
+  closeEditTransaction();
+  renderAll();
+  showReceipt(origTrx);
+  alert('Transaksi ' + origTrx.id + ' berhasil diperbarui dan stok telah disesuaikan.');
+  triggerAutoSync();
+}
+
+function deleteCurrentEditTransaction() {
+  if (!editTrxDraft) return;
+  const origTrx = salesData.find(s => s.id === editTrxDraft.id);
+  if (!origTrx) return;
+  if (!confirm('Apakah Anda yakin ingin MEMBATALKAN transaksi ' + origTrx.id + '?\nSemua stok barang pada transaksi ini akan dikembalikan ke toko.')) {
+    return;
+  }
+
+  (origTrx.items || []).forEach(it => {
+    const prod = productData.find(p => p.name === it.name);
+    if (prod) {
+      prod.stock = Number((Number(prod.stock) + Number(it.qty)).toFixed(2));
+    }
+  });
+
+  salesData = salesData.filter(s => s.id !== origTrx.id);
+  outboxData = outboxData.filter(s => s.id !== origTrx.id);
+
+  saveLocal();
+  closeEditTransaction();
+  renderAll();
+  alert('Transaksi berhasil dibatalkan dan stok dikembalikan.');
+}
+
+function printReceiptForCurrentEdit() {
+  if (!editTrxDraft) return;
+  const origTrx = salesData.find(s => s.id === editTrxDraft.id);
+  if (origTrx) {
+    showReceipt(origTrx);
   }
 }
 
