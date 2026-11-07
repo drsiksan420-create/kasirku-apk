@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'id.warungbaru.kasir'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'id.warungbaru.kasir'
+        minSdk 23
+        targetSdk 35
+        versionCode 2
+        versionName '1.1-online'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // pure Android SDK — no extra libs
+}

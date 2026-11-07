@@ -1,0 +1,96 @@
+# ====================================================================
+# Android & Gradle Build Artifacts
+# ====================================================================
+.gradle/
+build/
+app/build/
+*/build/
+out/
+captures/
+.externalNativeBuild
+.cxx/
+
+# Binary / Package outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# ====================================================================
+# Keystores, Certificates & Signing (SANGAT KRUSIAL - JANGAN BOCOR)
+# ====================================================================
+*.jks
+*.keystore
+*.key
+*.pem
+*.p12
+*.pfx
+signing.properties
+release-keystore.properties
+keystore.properties
+
+# ====================================================================
+# API Keys, Secrets & Credentials (JANGAN BOCOR)
+# ====================================================================
+secrets.properties
+google-services.json
+*-services.json
+oauth*.json
+client_secret*.json
+*.env
+*.env.*
+.env
+credentials.json
+Kasir-Warung-Apps-Script.txt
+
+# Local SDK and environment properties
+local.properties
+
+# ====================================================================
+# IDE / Editor Files
+# ====================================================================
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Eclipse / JDT
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+
+# ====================================================================
+# OS & File System Junk
+# ====================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+
+# ====================================================================
+# Temporary, Log & Backup Files
+# ====================================================================
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+temp_check.js
+

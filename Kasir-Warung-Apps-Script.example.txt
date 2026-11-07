@@ -1,0 +1,157 @@
+/**
+ * BACKEND KASIR WARUNG - Google Apps Script
+ * Ganti DB_ID dengan ID Spreadsheet Google Anda pribadi.
+ * Jalankan setupDatabase() sekali, lalu deploy sebagai Web App.
+ */
+const DB_ID = 'MASUKKAN_SPREADSHEET_ID_ANDA_DI_SINI';
+const TAB_USERS = 'Pengguna';
+const TAB_PRODUCTS = 'Produk';
+const TAB_SALES = 'Penjualan';
+const TAB_DETAILS = 'Detail_Penjualan';
+
+function setupDatabase() {
+  const ss = SpreadsheetApp.openById(DB_ID);
+  ensureSheet_(ss, TAB_USERS, ['id','nama','role','salt','password_hash','aktif','dibuat']);
+  ensureSheet_(ss, TAB_PRODUCTS, ['json']);
+  ensureSheet_(ss, TAB_SALES, ['json']);
+  ensureSheet_(ss, TAB_DETAILS, ['json']);
+  SpreadsheetApp.getUi().alert('Database siap. Berikutnya jalankan buatAdminAwal().');
+}
+
+function buatAdminAwal() {
+  const ui = SpreadsheetApp.getUi();
+  const id = ui.prompt('Admin awal', 'Masukkan ID admin (contoh: admin)', ui.ButtonSet.OK_CANCEL);
+  if (id.getSelectedButton() !== ui.Button.OK) return;
+  const pw = ui.prompt('Password admin', 'Buat password minimal 10 karakter.', ui.ButtonSet.OK_CANCEL);
+  if (pw.getSelectedButton() !== ui.Button.OK) return;
+  const uid = id.getResponseText().trim().toLowerCase();
+  const pass = pw.getResponseText();
+  if (!uid || pass.length < 10) {
+    ui.alert('ID wajib diisi dan password minimal 10 karakter.');
+    return;
+  }
+  const sh = SpreadsheetApp.openById(DB_ID).getSheetByName(TAB_USERS);
+  const rows = sh.getDataRange().getValues();
+  if (rows.length > 1) {
+    ui.alert('Sudah ada pengguna. Admin awal tidak dibuat ulang.');
+    return;
+  }
+  const salt = Utilities.getUuid();
+  sh.appendRow([uid, 'Administrator', 'admin', salt, hash_(pass, salt), true, new Date()]);
+  ui.alert('Admin awal berhasil dibuat. Simpan ID dan password dengan aman.');
+}
+
+function doGet() {
+  return json_({ok:true, service:'Kasir Warung API', message:'API aktif. Gunakan POST dari aplikasi.'});
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = String(body.action || '');
+    if (action === 'login') return json_(login_(body));
+    const user = authorize_(body.token);
+    if (!user) return json_({ok:false,error:'Sesi tidak valid. Silakan login kembali.'});
+
+    if (action === 'getData') {
+      const ss = SpreadsheetApp.openById(DB_ID);
+      return json_({ok:true, products:readJsonRows_(ss.getSheetByName(TAB_PRODUCTS)),
+        sales:readJsonRows_(ss.getSheetByName(TAB_SALES)), user:{id:user.id,nama:user.nama,role:user.role}});
+    }
+    if (action === 'saveData') {
+      lock.waitLock(20000);
+      const ss = SpreadsheetApp.openById(DB_ID);
+      if (body.products && Array.isArray(body.products)) writeJsonRows_(ss.getSheetByName(TAB_PRODUCTS), body.products);
+      if (body.sales && Array.isArray(body.sales)) writeJsonRows_(ss.getSheetByName(TAB_SALES), body.sales);
+      return json_({ok:true,message:'Data tersimpan'});
+    }
+    if (action === 'usersList' && user.role === 'admin') {
+      const sh = SpreadsheetApp.openById(DB_ID).getSheetByName(TAB_USERS);
+      const rows = sh.getDataRange().getValues().slice(1);
+      return json_({ok:true,users:rows.filter(r=>r[0]).map(r=>({id:r[0],nama:r[1],role:r[2],aktif:r[5]}))});
+    }
+    if (action === 'userCreate' && user.role === 'admin') {
+      const uid = String(body.id || '').trim().toLowerCase();
+      const nama = String(body.nama || '').trim();
+      const pass = String(body.password || '');
+      const role = body.role === 'admin' ? 'admin' : 'kasir';
+      if (!uid || !nama || pass.length < 8) return json_({ok:false,error:'ID/nama wajib dan password minimal 8 karakter.'});
+      const sh = SpreadsheetApp.openById(DB_ID).getSheetByName(TAB_USERS);
+      const rows = sh.getDataRange().getValues();
+      if (rows.slice(1).some(r=>String(r[0]).toLowerCase()===uid)) return json_({ok:false,error:'ID sudah digunakan.'});
+      if (rows.slice(1).filter(r=>r[0] && r[5]===true).length >= 8) return json_({ok:false,error:'Maksimal 8 pengguna aktif.'});
+      const salt = Utilities.getUuid();
+      sh.appendRow([uid,nama,role,salt,hash_(pass,salt),true,new Date()]);
+      return json_({ok:true,message:'Pengguna dibuat.'});
+    }
+    if (action === 'userSetActive' && user.role === 'admin') {
+      const uid = String(body.id || '').trim().toLowerCase();
+      if (uid === user.id) return json_({ok:false,error:'Admin yang sedang dipakai tidak dapat dinonaktifkan.'});
+      const sh = SpreadsheetApp.openById(DB_ID).getSheetByName(TAB_USERS);
+      const rows = sh.getDataRange().getValues();
+      for (let i=1;i<rows.length;i++) if (String(rows[i][0]).toLowerCase()===uid) {
+        sh.getRange(i+1,6).setValue(body.aktif === true);
+        return json_({ok:true,message:'Status pengguna diperbarui.'});
+      }
+      return json_({ok:false,error:'Pengguna tidak ditemukan.'});
+    }
+    return json_({ok:false,error:'Aksi tidak dikenal atau tidak diizinkan.'});
+  } catch (err) {
+    return json_({ok:false,error:String(err.message || err)});
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+function login_(body) {
+  const uid = String(body.id || '').trim().toLowerCase();
+  const pass = String(body.password || '');
+  const sh = SpreadsheetApp.openById(DB_ID).getSheetByName(TAB_USERS);
+  if (!sh) return {ok:false,error:'Jalankan setupDatabase() terlebih dahulu.'};
+  const rows = sh.getDataRange().getValues();
+  for (let i=1;i<rows.length;i++) {
+    const r=rows[i];
+    if (String(r[0]).toLowerCase()===uid && r[5]===true && hash_(pass,String(r[3]))===String(r[4])) {
+      const token = Utilities.getUuid() + Utilities.getUuid();
+      CacheService.getScriptCache().put('session_'+token, JSON.stringify({id:r[0],nama:r[1],role:r[2]}), 21600);
+      return {ok:true,token:token,user:{id:r[0],nama:r[1],role:r[2]}};
+    }
+  }
+  return {ok:false,error:'ID atau password salah, atau akun nonaktif.'};
+}
+
+function authorize_(token) {
+  if (!token) return null;
+  const raw = CacheService.getScriptCache().get('session_'+token);
+  return raw ? JSON.parse(raw) : null;
+}
+
+function hash_(value, salt) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt+'|'+value, Utilities.Charset.UTF_8);
+  return bytes.map(b => ('0'+((b+256)%256).toString(16)).slice(-2)).join('');
+}
+
+function ensureSheet_(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  if (sh.getLastRow() === 0) sh.appendRow(headers);
+}
+
+function readJsonRows_(sh) {
+  if (!sh || sh.getLastRow()<2) return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,1).getValues().flat()
+    .filter(v=>v!=='' && v!==null).map(v=>JSON.parse(v));
+}
+
+function writeJsonRows_(sh, items) {
+  const last=sh.getLastRow();
+  if (last>1) sh.getRange(2,1,last-1,1).clearContent();
+  if (items.length) sh.getRange(2,1,items.length,1).setValues(items.map(x=>[JSON.stringify(x)]));
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
