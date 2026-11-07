@@ -42,7 +42,9 @@ client_secret*.json
 *.env.*
 .env
 credentials.json
+Kasir-Warung-Apps-Script.js
 Kasir-Warung-Apps-Script.txt
+*.script.js
 
 # Local SDK and environment properties
 local.properties
