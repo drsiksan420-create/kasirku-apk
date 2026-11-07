@@ -35,7 +35,59 @@ function getSpreadsheet() {
   }
 }
 
+/**
+ * =========================================================================
+ * FUNGSI 1-KLIK UNTUK MEMBUAT SEMUA TAB & CONTOH DATA DI SPREADSHEET
+ * =========================================================================
+ * Cara jalankan langsung di Editor Apps Script:
+ * 1. Di bagian atas samping tombol "Debug", pilih fungsi "setupAwal"
+ * 2. Klik tombol "▷ Jalankan" (Run)
+ * 3. Beri izin jika diminta. Buka Google Sheet Anda, semua tabel otomatis jadi!
+ */
+function setupAwal() {
+  const ss = getSpreadsheet();
+  
+  // 1. Tab Penjualan
+  ensureSheet_(ss, TAB_SALES, [
+    'No. Struk', 'Tanggal & Waktu', 'Kasir', 'Rincian Barang', 'Total Belanja (Rp)', 'Metode Bayar', 'Uang Diterima', 'Kembalian'
+  ]);
+
+  // 2. Tab Produk (dengan contoh produk awal warung)
+  const shProd = ensureSheet_(ss, TAB_PRODUCTS, [
+    'Kode / Barcode', 'Nama Barang', 'Harga Jual (Rp)', 'Harga Modal (Rp)', 'Sisa Stok', 'Satuan', 'Batas Stok Minim'
+  ]);
+  if (shProd.getLastRow() <= 1) {
+    shProd.getRange(2, 1, 5, 7).setValues([
+      ['899123456001', 'Beras Ramos 5kg', 68000, 62000, 20, 'Karung', 3],
+      ['899123456002', 'Minyak Goreng 1L', 18000, 15500, 35, 'PCS', 5],
+      ['899123456003', 'Gula Pasir 1kg', 17500, 15000, 40, 'PCS', 5],
+      ['899123456004', 'Telur Ayam 1kg', 29000, 26000, 15, 'KG', 3],
+      ['899123456005', 'Kopi Sachet', 2000, 1500, 100, 'PCS', 10]
+    ]);
+  }
+
+  // 3. Tab Pengguna (dengan akun admin dan kasir awal)
+  const shUser = ensureSheet_(ss, TAB_USERS, [
+    'User ID', 'Nama Kasir', 'Password / PIN', 'Peran', 'Status'
+  ]);
+  if (shUser.getLastRow() <= 1) {
+    shUser.getRange(2, 1, 2, 5).setValues([
+      ['admin', 'Pemilik Toko', 'admin123', 'admin', 'Aktif'],
+      ['kasir1', 'Kasir Siang', 'kasir123', 'kasir', 'Aktif']
+    ]);
+  }
+
+  // Hapus Sheet1 kosong bawaan Google Sheet jika tab lain sudah dibuat
+  const defaultSheet = ss.getSheetByName('Sheet1');
+  if (defaultSheet && ss.getSheets().length > 1) {
+    try { ss.deleteSheet(defaultSheet); } catch(_) {}
+  }
+
+  return 'Setup selesai! Tab Penjualan, Produk, dan Pengguna berhasil dibuat.';
+}
+
 function doGet(e) {
+  try { setupAwal(); } catch(_) {}
   return createResponse_({
     ok: true,
     service: 'Kasirku Google Sheets API',
@@ -45,6 +97,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  try { setupAwal(); } catch(_) {}
   const lock = LockService.getScriptLock();
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
