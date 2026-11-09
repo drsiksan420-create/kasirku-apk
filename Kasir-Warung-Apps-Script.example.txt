@@ -44,36 +44,27 @@ function getSpreadsheet() {
  * 2. Klik tombol "▷ Jalankan" (Run)
  * 3. Beri izin jika diminta. Buka Google Sheet Anda, semua tabel otomatis jadi!
  */
-function setupAwal() {
-  const ss = getSpreadsheet();
-  
-  // 1. Tab Penjualan
+function ensureHeaders_(ss) {
   ensureSheet_(ss, TAB_SALES, [
     'No. Struk', 'Tanggal & Waktu', 'Kasir', 'Rincian Barang', 'Total Belanja (Rp)', 'Metode Bayar', 'Uang Diterima', 'Kembalian'
   ]);
-
-  // 2. Tab Produk (dengan contoh produk awal warung)
-  const shProd = ensureSheet_(ss, TAB_PRODUCTS, [
+  ensureSheet_(ss, TAB_PRODUCTS, [
     'Kode / Barcode', 'Nama Barang', 'Harga Jual (Rp)', 'Harga Modal (Rp)', 'Sisa Stok', 'Satuan', 'Batas Stok Minim'
   ]);
-  if (shProd.getLastRow() <= 1) {
-    shProd.getRange(2, 1, 5, 7).setValues([
-      ['899123456001', 'Beras Ramos 5kg', 68000, 62000, 20, 'Karung', 3],
-      ['899123456002', 'Minyak Goreng 1L', 18000, 15500, 35, 'PCS', 5],
-      ['899123456003', 'Gula Pasir 1kg', 17500, 15000, 40, 'PCS', 5],
-      ['899123456004', 'Telur Ayam 1kg', 29000, 26000, 15, 'KG', 3],
-      ['899123456005', 'Kopi Sachet', 2000, 1500, 100, 'PCS', 10]
-    ]);
-  }
-
-  // 3. Tab Pengguna (dengan akun admin dan kasir awal)
-  const shUser = ensureSheet_(ss, TAB_USERS, [
+  ensureSheet_(ss, TAB_USERS, [
     'User ID', 'Nama Kasir', 'Password / PIN', 'Peran', 'Status'
   ]);
-  if (shUser.getLastRow() <= 1) {
-    shUser.getRange(2, 1, 2, 5).setValues([
-      ['admin', 'Pemilik Toko', 'admin123', 'admin', 'Aktif'],
-      ['kasir1', 'Kasir Siang', 'kasir123', 'kasir', 'Aktif']
+}
+
+function setupAwal() {
+  const ss = getSpreadsheet();
+  ensureHeaders_(ss);
+
+  // Default akun admin jika tab pengguna masih kosong
+  const shUser = ss.getSheetByName(TAB_USERS);
+  if (shUser && shUser.getLastRow() <= 1) {
+    shUser.getRange(2, 1, 1, 5).setValues([
+      ['admin', 'Pemilik Toko', 'admin123', 'admin', 'Aktif']
     ]);
   }
 
@@ -83,11 +74,11 @@ function setupAwal() {
     try { ss.deleteSheet(defaultSheet); } catch(_) {}
   }
 
-  return 'Setup selesai! Tab Penjualan, Produk, dan Pengguna berhasil dibuat.';
+  return 'Setup selesai! Tab Penjualan, Produk, dan Pengguna siap digunakan tanpa data dummy.';
 }
 
 function doGet(e) {
-  try { setupAwal(); } catch(_) {}
+  try { ensureHeaders_(getSpreadsheet()); } catch(_) {}
   return createResponse_({
     ok: true,
     service: 'Kasirku Google Sheets API',
@@ -97,7 +88,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
-  try { setupAwal(); } catch(_) {}
+  try { ensureHeaders_(getSpreadsheet()); } catch(_) {}
   const lock = LockService.getScriptLock();
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
@@ -114,9 +105,9 @@ function doPost(e) {
     if (action === 'saveData' || action === 'syncSales') {
       lock.waitLock(30000);
 
-      // Simpan Riwayat Penjualan (Tabel rapi & mudah dibaca manusia)
+      // Simpan Riwayat Penjualan (Mendukung overwrite agar data yang dihapus kasir tidak muncul lagi)
       if (body.sales && Array.isArray(body.sales)) {
-        saveSalesToSheet_(ss, body.sales);
+        saveSalesToSheet_(ss, body.sales, body.overwriteSales === true);
       }
 
       // Simpan Master Produk
@@ -130,6 +121,23 @@ function doPost(e) {
       }
 
       return createResponse_({ ok: true, message: 'Data penjualan, produk, dan pengguna berhasil tersinkron ke Google Sheets!' });
+    }
+
+    // 2B. BERSIHKAN SEMUA RIWAYAT PENJUALAN DARI GOOGLE SHEETS
+    if (action === 'clearSales') {
+      lock.waitLock(30000);
+      const sh = ss.getSheetByName(TAB_SALES);
+      if (sh && sh.getLastRow() > 1) {
+        sh.deleteRows(2, sh.getLastRow() - 1);
+      }
+      return createResponse_({ ok: true, message: 'Seluruh riwayat penjualan berhasil dibersihkan dari Google Sheets!' });
+    }
+
+    // 2C. HAPUS 1 TRANSAKSI PENJUALAN DARI GOOGLE SHEETS
+    if (action === 'deleteSale' && body.id) {
+      lock.waitLock(30000);
+      deleteSaleFromSheet_(ss, String(body.id));
+      return createResponse_({ ok: true, message: 'Transaksi ' + body.id + ' berhasil dihapus dari Google Sheets!' });
     }
 
     // 3. TARIK DATA DARI SPREADSHEET KE APLIKASI KASIR
@@ -202,10 +210,50 @@ function ensureSheet_(ss, sheetName, headers) {
   return sh;
 }
 
-function saveSalesToSheet_(ss, salesList) {
+function deleteSaleFromSheet_(ss, id) {
+  const sh = ss.getSheetByName(TAB_SALES);
+  if (!sh || sh.getLastRow() < 2) return;
+  const values = sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues();
+  for (let i = values.length - 1; i >= 0; i--) {
+    if (String(values[i][0]).trim() === String(id).trim()) {
+      sh.deleteRow(i + 2);
+      break;
+    }
+  }
+}
+
+function saveSalesToSheet_(ss, salesList, overwrite) {
   const headers = ['No. Struk', 'Tanggal & Waktu', 'Kasir', 'Rincian Barang', 'Total Belanja (Rp)', 'Metode Bayar', 'Uang Diterima', 'Kembalian'];
   const sh = ensureSheet_(ss, TAB_SALES, headers);
   
+  if (overwrite) {
+    const lastRow = sh.getLastRow();
+    if (lastRow > 1) {
+      sh.deleteRows(2, lastRow - 1);
+    }
+    if (!salesList || !salesList.length) return;
+
+    const rows = salesList.map(s => {
+      let itemsText = '-';
+      if (s.items && Array.isArray(s.items)) {
+        itemsText = s.items.map(it => (it.qty != null ? it.qty : 1) + (it.unit ? (' ' + it.unit) : 'x') + ' ' + (it.name || 'Barang')).join(', ');
+      }
+      return [
+        s.id,
+        s.datetime || s.date || new Date().toLocaleString('id-ID'),
+        s.cashierName || s.cashier || 'Kasir',
+        itemsText,
+        Number(s.amount || 0),
+        s.payment || 'Tunai',
+        s.cashReceived ? Number(s.cashReceived) : '-',
+        s.change ? Number(s.change) : '-'
+      ];
+    });
+
+    sh.getRange(2, 1, rows.length, headers.length).setValues(rows);
+    return;
+  }
+
   const lastRow = sh.getLastRow();
   const existingIds = new Set();
   if (lastRow > 1) {
@@ -219,7 +267,7 @@ function saveSalesToSheet_(ss, salesList) {
     
     let itemsText = '-';
     if (s.items && Array.isArray(s.items)) {
-      itemsText = s.items.map(it => (it.qty || 1) + 'x ' + (it.name || 'Barang')).join(', ');
+      itemsText = s.items.map(it => (it.qty != null ? it.qty : 1) + (it.unit ? (' ' + it.unit) : 'x') + ' ' + (it.name || 'Barang')).join(', ');
     }
 
     rowsToAppend.push([

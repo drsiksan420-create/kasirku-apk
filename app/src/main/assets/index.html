@@ -1228,11 +1228,15 @@ td {
         <div class="box">
           <div class="box-title">
             <span>Daftar Riwayat Transaksi</span>
-            <button class="btn-light" style="padding:4px 10px;font-size:12px" onclick="showKasirSubView('pos')">← Kembali ke Kasir</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn-danger" style="padding:4px 10px;font-size:12px;font-weight:700" onclick="clearAllTransactions()">Bersihkan Semua Riwayat</button>
+              <button type="button" class="btn-light" style="padding:4px 10px;font-size:12px" onclick="showKasirSubView('pos')">← Kembali ke Kasir</button>
+            </div>
           </div>
-          <div class="row" style="margin-bottom:12px">
-            <input id="searchTransaction" placeholder="Cari nomor struk / kasir / pembayaran..." oninput="renderTransactionList()" style="margin-bottom:0">
-            <button class="btn-success" style="max-width:200px" onclick="triggerManualSync()">Kirim ke Google Sheets</button>
+          <div class="row" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <input id="searchTransaction" placeholder="Cari nomor struk / kasir / pembayaran..." oninput="renderTransactionList()" style="margin-bottom:0;flex:1;min-width:200px">
+            <button type="button" class="btn-primary" style="padding:8px 14px;font-size:12px;font-weight:700" onclick="pullFromCloudManual()">Tarik dari GSheets</button>
+            <button type="button" class="btn-success" style="padding:8px 14px;font-size:12px;font-weight:700" onclick="triggerManualSync()">Kirim ke Google Sheets</button>
           </div>
           <div id="transactionListView" style="overflow-x:auto"></div>
         </div>
@@ -1698,20 +1702,28 @@ function saveLocal() {
 }
 
 function loadLocal() {
-  productData = read(KEYS.products, [
-    { code: '899123456001', name: 'Beras Ramos 5kg', price: 68000, cost: 62000, stock: 20, unit: 'Karung', min: 3 },
-    { code: '899123456002', name: 'Minyak Goreng 1L', price: 18000, cost: 15500, stock: 35, unit: 'Liter', min: 5 },
-    { code: '899123456003', name: 'Gula Pasir 1kg', price: 17500, cost: 15000, stock: 40, unit: 'KG', min: 5 },
-    { code: '899123456004', name: 'Telur Ayam 1kg', price: 29000, cost: 26000, stock: 15, unit: 'KG', min: 3 },
-    { code: '899123456005', name: 'Kopi Sachet', price: 2000, cost: 1500, stock: 100, unit: 'PCS', min: 10 }
-  ]);
-  salesData = read(KEYS.sales, []);
-  outboxData = read(KEYS.outbox, []);
   usersData = read(KEYS.users, [
     { id: 'admin', name: 'Pemilik Toko', pass: 'admin123', role: 'admin', aktif: true },
     { id: 'kasir1', name: 'Kasir Siang', pass: 'kasir123', role: 'kasir', aktif: true }
   ]);
   storeSettings = read(KEYS.store, { name: 'Warung Ibu Titik', address: 'Thanks', phone: '', footer: 'Terima Kasih\nAtas Kepercayaan Anda.' });
+  salesData = read(KEYS.sales, []);
+  outboxData = read(KEYS.outbox, []);
+
+  const hasInit = localStorage.getItem('kasir_app_initialized_v4');
+  if (!hasInit) {
+    productData = read(KEYS.products, [
+      { code: '899123456001', name: 'Beras Ramos 5kg', price: 68000, cost: 62000, stock: 20, unit: 'Karung', min: 3 },
+      { code: '899123456002', name: 'Minyak Goreng 1L', price: 18000, cost: 15500, stock: 35, unit: 'Liter', min: 5 },
+      { code: '899123456003', name: 'Gula Pasir 1kg', price: 17500, cost: 15000, stock: 40, unit: 'KG', min: 5 },
+      { code: '899123456004', name: 'Telur Ayam 1kg', price: 29000, cost: 26000, stock: 15, unit: 'KG', min: 3 },
+      { code: '899123456005', name: 'Kopi Sachet', price: 2000, cost: 1500, stock: 100, unit: 'PCS', min: 10 }
+    ]);
+    localStorage.setItem('kasir_app_initialized_v4', '1');
+    saveLocal();
+  } else {
+    productData = read(KEYS.products, []);
+  }
 }
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -2341,6 +2353,7 @@ function renderTransactionList() {
                 <div style="display:flex;gap:4px">
                   <button type="button" class="btn-light" style="padding:4px 8px;font-size:11px;font-weight:700" onclick='showReceipt(${JSON.stringify(s).replace(/'/g, "&#39;")})'>Struk</button>
                   <button type="button" class="btn-primary" style="padding:4px 8px;font-size:11px;font-weight:700" onclick="openEditTransaction('${esc(s.id)}')">Edit</button>
+                  <button type="button" class="btn-danger" style="padding:4px 8px;font-size:11px;font-weight:700" onclick="deleteTransaction('${esc(s.id)}')">Hapus</button>
                 </div>
               </td>
             </tr>
@@ -2349,6 +2362,90 @@ function renderTransactionList() {
       </table>
     </div>
   `;
+}
+
+function deleteTransaction(id) {
+  const trx = salesData.find(s => s.id === id);
+  if (!trx) return;
+  if (!confirm('Hapus transaksi "' + id + '"?\n\nStok barang dari transaksi ini akan dikembalikan ke inventaris toko.')) {
+    return;
+  }
+
+  // 1. Kembalikan stok barang yang terjual di transaksi ini
+  (trx.items || []).forEach(it => {
+    const p = productData.find(x => x.name === it.name || (it.code && x.code === it.code));
+    if (p) {
+      p.stock = Number((Number(p.stock) + Number(it.qty || 1)).toFixed(2));
+    }
+  });
+
+  // 2. Hapus dari riwayat lokal
+  salesData = salesData.filter(s => s.id !== id);
+  outboxData = outboxData.filter(s => s.id !== id);
+  saveLocal();
+
+  // 3. Hapus juga dari Google Sheets jika terhubung
+  if (isNetworkOnline()) {
+    cloudCall({
+      action: 'deleteSale',
+      id: id,
+      overwriteSales: true,
+      sales: salesData,
+      products: productData,
+      users: usersData
+    }).catch(() => {});
+  }
+
+  renderTransactionList();
+  renderDashboard();
+  renderProductList();
+  renderQuickGrid();
+  updateSyncBadge();
+  alert('Transaksi ' + id + ' berhasil dihapus.');
+}
+
+async function clearAllTransactions() {
+  if (!salesData.length) return alert('Riwayat transaksi sudah bersih/kosong.');
+
+  const restore = confirm(
+    'PERINGATAN: Anda akan MENGHAPUS SEMUA (' + salesData.length + ') transaksi riwayat!\n\n' +
+    'Apakah Anda ingin MENGEMBALIKAN stok barang dari seluruh transaksi yang dihapus?\n\n' +
+    '• Klik "OK" untuk kembalikan stok & bersihkan riwayat.\n' +
+    '• Klik "Batal" untuk langsung bersihkan riwayat tanpa mengubah stok saat ini.'
+  );
+
+  if (restore) {
+    salesData.forEach(trx => {
+      (trx.items || []).forEach(it => {
+        const p = productData.find(x => x.name === it.name || (it.code && x.code === it.code));
+        if (p) {
+          p.stock = Number((Number(p.stock) + Number(it.qty || 1)).toFixed(2));
+        }
+      });
+    });
+  }
+
+  salesData = [];
+  outboxData = [];
+  saveLocal();
+
+  // Bersihkan juga di Google Sheets
+  if (isNetworkOnline()) {
+    cloudCall({
+      action: 'clearSales',
+      overwriteSales: true,
+      sales: [],
+      products: productData,
+      users: usersData
+    }).catch(() => {});
+  }
+
+  renderTransactionList();
+  renderDashboard();
+  renderProductList();
+  renderQuickGrid();
+  updateSyncBadge();
+  alert('Seluruh riwayat transaksi berhasil dibersihkan!');
 }
 
 // ====================================================================
@@ -2687,8 +2784,7 @@ async function triggerManualSync() {
 
 async function syncOutbox(isManual = false) {
   if (isSyncing) return false;
-  if (outboxData.length === 0) {
-    if (isManual) alert('Semua data sudah tersinkron ke Google Sheets.');
+  if (!isManual && outboxData.length === 0) {
     updateSyncBadge();
     return true;
   }
@@ -2709,6 +2805,7 @@ async function syncOutbox(isManual = false) {
     const res = await cloudCall({
       action: 'saveData',
       token: getToken() || 'offline_direct',
+      overwriteSales: true,
       products: productData,
       sales: salesData,
       users: usersData
@@ -2749,7 +2846,8 @@ async function pullFromCloudManual() {
     return alert('Alamat Google Sheets belum dihubungkan ke spreadsheet pribadi Anda.\n\nBuka tab Pengaturan dan ikuti Panduan 1 Menit.');
   }
   const ok = await pullFromCloud();
-  alert(ok ? 'Data berhasil diunduh dari Google Sheets.' : 'Gagal mengunduh data dari Google Sheets.');
+  renderAll();
+  alert(ok ? 'Sinkronisasi berhasil! Data di aplikasi telah diselaraskan dengan Google Sheets.' : 'Gagal mengunduh data dari Google Sheets. Pastikan izin Web App diatur ke "Siapa saja".');
 }
 
 async function pullFromCloud() {
@@ -2757,8 +2855,12 @@ async function pullFromCloud() {
   try {
     const res = await cloudCall({ action: 'getData', token: getToken() || 'offline_direct' });
     if (res && res.ok) {
-      if (Array.isArray(res.products) && res.products.length > 0) {
+      if (Array.isArray(res.products)) {
         productData = res.products;
+      }
+      if (Array.isArray(res.sales)) {
+        salesData = res.sales;
+        outboxData = [];
       }
       if (Array.isArray(res.users) && res.users.length > 0) {
         usersData = res.users;
@@ -3413,6 +3515,19 @@ function deleteCurrentEditTransaction() {
   saveLocal();
   closeEditTransaction();
   renderAll();
+
+  // Hapus juga dari Google Sheets jika terhubung
+  if (isNetworkOnline()) {
+    cloudCall({
+      action: 'deleteSale',
+      id: origTrx.id,
+      overwriteSales: true,
+      sales: salesData,
+      products: productData,
+      users: usersData
+    }).catch(() => {});
+  }
+
   alert('Transaksi berhasil dibatalkan dan stok dikembalikan.');
 }
 
