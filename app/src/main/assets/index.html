@@ -1580,7 +1580,7 @@ const KEYS = {
   store: 'kasir_store_settings_v3'
 };
 
-const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbxi_Qj4jRo68f6DkPmIs3o6dtAywMTbnFYVUCZYCFwNMU4uEG-40pOWw4IdXoAGHF-g/exec';
+const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbxEDbRkGeQdvg-OD9cduzQM-ZnhtGDpZe64s92-GY4nRu3SCo3Rr_W5TpjVMNQvnH1z/exec';
 
 let productData = [];
 let salesData = [];
@@ -2700,7 +2700,8 @@ function addUser() {
       token: getToken() || 'offline_direct',
       products: productData,
       sales: salesData,
-      users: usersData
+      users: usersData,
+      store: storeSettings
     });
   }
 }
@@ -2720,7 +2721,8 @@ function deleteUser(i) {
       token: getToken() || 'offline_direct',
       products: productData,
       sales: salesData,
-      users: usersData
+      users: usersData,
+      store: storeSettings
     });
   }
 }
@@ -2813,7 +2815,8 @@ async function syncOutbox(isManual = false) {
       overwriteSales: true,
       products: productData,
       sales: salesData,
-      users: usersData
+      users: usersData,
+      store: storeSettings
     });
 
     if (res && res.ok) {

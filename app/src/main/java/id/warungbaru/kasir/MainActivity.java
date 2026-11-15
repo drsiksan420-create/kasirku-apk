@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
     private static final String KEY_TOKEN = "session_token";
     private static final String KEY_API = "api_url";
     private static final String DEFAULT_API =
-            "https://script.google.com/macros/s/AKfycbzgB2Y4aPhraBluv0AagrSOt-GlK-I9sc6lGcHdKjITa2SmYscoGQosCXodcY7zLjI/exec";
+            "https://script.google.com/macros/s/AKfycbxEDbRkGeQdvg-OD9cduzQM-ZnhtGDpZe64s92-GY4nRu3SCo3Rr_W5TpjVMNQvnH1z/exec";
 
     private WebView web;
     private BluetoothSocket socket;
