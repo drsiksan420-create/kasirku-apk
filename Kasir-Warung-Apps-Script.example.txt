@@ -23,6 +23,7 @@
 const TAB_SALES = 'Penjualan';
 const TAB_PRODUCTS = 'Produk';
 const TAB_USERS = 'Pengguna';
+const TAB_STORE = 'Toko';
 
 function getSpreadsheet() {
   try {
@@ -54,6 +55,9 @@ function ensureHeaders_(ss) {
   ensureSheet_(ss, TAB_USERS, [
     'User ID', 'Nama Kasir', 'Password / PIN', 'Peran', 'Status'
   ]);
+  ensureSheet_(ss, TAB_STORE, [
+    'Nama Toko / Warung', 'Nomor Telepon / WA', 'Alamat Toko', 'Pesan Bawah Struk'
+  ]);
 }
 
 function setupAwal() {
@@ -68,13 +72,21 @@ function setupAwal() {
     ]);
   }
 
+  // Default profil toko jika tab toko masih kosong
+  const shStore = ss.getSheetByName(TAB_STORE);
+  if (shStore && shStore.getLastRow() <= 1) {
+    shStore.getRange(2, 1, 1, 4).setValues([
+      ['Warung Ibu Titik', '082315100952', 'Thanks', 'Terima Kasih\nAtas Kepercayaan Anda.']
+    ]);
+  }
+
   // Hapus Sheet1 kosong bawaan Google Sheet jika tab lain sudah dibuat
   const defaultSheet = ss.getSheetByName('Sheet1');
   if (defaultSheet && ss.getSheets().length > 1) {
     try { ss.deleteSheet(defaultSheet); } catch(_) {}
   }
 
-  return 'Setup selesai! Tab Penjualan, Produk, dan Pengguna siap digunakan tanpa data dummy.';
+  return 'Setup selesai! Tab Penjualan, Produk, Pengguna, dan Toko siap digunakan tanpa data dummy.';
 }
 
 function doGet(e) {
@@ -101,7 +113,7 @@ function doPost(e) {
       return createResponse_({ ok: true, message: 'Koneksi ke Google Sheets Berhasil!' });
     }
 
-    // 2. SIMPAN PENJUALAN, PRODUK & PENGGUNA (SYNC DARI KASIR)
+    // 2. SIMPAN PENJUALAN, PRODUK, PENGGUNA & TOKO (SYNC DARI KASIR)
     if (action === 'saveData' || action === 'syncSales') {
       lock.waitLock(30000);
 
@@ -120,7 +132,19 @@ function doPost(e) {
         saveUsersToSheet_(ss, body.users);
       }
 
-      return createResponse_({ ok: true, message: 'Data penjualan, produk, dan pengguna berhasil tersinkron ke Google Sheets!' });
+      // Simpan Profil Toko (Nama, Alamat, No WA, Footer Struk)
+      if (body.store && typeof body.store === 'object') {
+        saveStoreToSheet_(ss, body.store);
+      }
+
+      return createResponse_({ ok: true, message: 'Data penjualan, produk, pengguna, dan profil toko berhasil tersinkron ke Google Sheets!' });
+    }
+
+    // 2A. SIMPAN PROFIL TOKO SAJA
+    if (action === 'saveStore' && body.store) {
+      lock.waitLock(30000);
+      saveStoreToSheet_(ss, body.store);
+      return createResponse_({ ok: true, message: 'Pengaturan profil toko berhasil disimpan ke Google Sheets!' });
     }
 
     // 2B. BERSIHKAN SEMUA RIWAYAT PENJUALAN DARI GOOGLE SHEETS
@@ -145,7 +169,8 @@ function doPost(e) {
       const products = getProductsFromSheet_(ss);
       const sales = getSalesFromSheet_(ss);
       const users = getUsersFromSheet_(ss);
-      return createResponse_({ ok: true, products: products, sales: sales, users: users });
+      const store = getStoreFromSheet_(ss);
+      return createResponse_({ ok: true, products: products, sales: sales, users: users, store: store });
     }
 
     // 4. LOGIN ONLINE (DENGAN AKUN DARI TAB PENGGUNA)
@@ -373,4 +398,28 @@ function getUsersFromSheet_(ss) {
     role: String(r[3] || 'kasir'),
     aktif: String(r[4] || '').toLowerCase() !== 'nonaktif'
   })).filter(u => u.id);
+}
+
+function saveStoreToSheet_(ss, store) {
+  if (!store || typeof store !== 'object') return;
+  const headers = ['Nama Toko / Warung', 'Nomor Telepon / WA', 'Alamat Toko', 'Pesan Bawah Struk'];
+  const sh = ensureSheet_(ss, TAB_STORE, headers);
+  if (sh.getLastRow() > 1) {
+    sh.deleteRows(2, sh.getLastRow() - 1);
+  }
+  sh.getRange(2, 1, 1, 4).setValues([
+    [store.name || '', store.phone || '', store.address || '', store.footer || '']
+  ]);
+}
+
+function getStoreFromSheet_(ss) {
+  const sh = ss.getSheetByName(TAB_STORE);
+  if (!sh || sh.getLastRow() < 2) return null;
+  const row = sh.getRange(2, 1, 1, 4).getValues()[0];
+  return {
+    name: String(row[0] || ''),
+    phone: String(row[1] || ''),
+    address: String(row[2] || ''),
+    footer: String(row[3] || '')
+  };
 }

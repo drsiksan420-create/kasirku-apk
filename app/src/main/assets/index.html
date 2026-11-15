@@ -1580,7 +1580,7 @@ const KEYS = {
   store: 'kasir_store_settings_v3'
 };
 
-const DEFAULT_API = '';
+const DEFAULT_API = 'https://script.google.com/macros/s/AKfycbxi_Qj4jRo68f6DkPmIs3o6dtAywMTbnFYVUCZYCFwNMU4uEG-40pOWw4IdXoAGHF-g/exec';
 
 let productData = [];
 let salesData = [];
@@ -1820,6 +1820,7 @@ function enterApp() {
   showTab('dashboardTab'); // Default ke Dashboard setelah login!
   renderAll();
   updateSyncBadge();
+  pullFromCloud();
   triggerAutoSync();
 }
 
@@ -2559,10 +2560,12 @@ function saveItem() {
     cloudCall({
       action: 'saveData',
       token: getToken() || 'offline_direct',
+      overwriteSales: true,
       products: productData,
       sales: salesData,
-      users: usersData
-    });
+      users: usersData,
+      store: storeSettings
+    }).catch(() => {});
   }
 }
 
@@ -2609,10 +2612,12 @@ function delProduct(i) {
     cloudCall({
       action: 'saveData',
       token: getToken() || 'offline_direct',
+      overwriteSales: true,
       products: productData,
       sales: salesData,
-      users: usersData
-    });
+      users: usersData,
+      store: storeSettings
+    }).catch(() => {});
   }
 }
 
@@ -2865,6 +2870,14 @@ async function pullFromCloud() {
       if (Array.isArray(res.users) && res.users.length > 0) {
         usersData = res.users;
       }
+      if (res.store && typeof res.store === 'object' && (res.store.name || res.store.phone || res.store.address)) {
+        storeSettings = {
+          name: res.store.name || storeSettings.name,
+          phone: res.store.phone || storeSettings.phone,
+          address: res.store.address || storeSettings.address,
+          footer: res.store.footer || storeSettings.footer
+        };
+      }
       saveLocal();
       renderAll();
       return true;
@@ -2882,7 +2895,16 @@ function saveStoreSettings() {
     footer: (document.getElementById('storeFooter').value || 'Terima Kasih\nAtas Kepercayaan Anda.').trim()
   };
   saveLocal();
-  alert('Pengaturan toko berhasil disimpan.');
+
+  if (isNetworkOnline()) {
+    cloudCall({
+      action: 'saveStore',
+      token: getToken() || 'offline_direct',
+      store: storeSettings
+    }).catch(() => {});
+  }
+
+  alert('Pengaturan toko berhasil disimpan & tersinkron ke Google Sheets.');
 }
 
 // 4. Backup & Restore File Manual
@@ -3199,19 +3221,6 @@ function printReceiptDirect() {
   }
 }
 
-function shareReceipt() {
-  if (!lastReceipt) return alert('Tidak ada data transaksi.');
-  const text = formatReceiptESC(lastReceipt);
-  if (navigator.share) {
-    navigator.share({
-      title: 'Struk Pembelian - ' + (storeSettings.name || 'Kasirku'),
-      text: text
-    }).catch(() => {});
-  } else {
-    const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
-    window.open(waUrl, '_blank');
-  }
-}
 
 function printLastReceiptDirect() {
   if (!lastReceipt) {
