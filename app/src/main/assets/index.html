@@ -2114,6 +2114,33 @@ function quickAddCart(idx) {
   playBeep();
 }
 
+// FITUR TAMBAHAN: SCAN BARCODE OTOMATIS
+(function() {
+  const input = document.getElementById('quickSearchInput');
+  if (!input) return;
+
+  let scanTimer = null;
+
+  input.addEventListener('input', function() {
+    clearTimeout(scanTimer);
+
+    const barcode = this.value.trim();
+    if (!barcode) return;
+
+    scanTimer = setTimeout(function() {
+      const idx = productData.findIndex(p =>
+        String(p.code || '').trim() === barcode
+      );
+
+      if (idx !== -1) {
+        quickAddCart(idx);
+        input.value = '';
+        renderQuickGrid();
+      }
+    }, 500);
+  });
+})();
+  
 // Keranjang
 function addToCart(idx, qty = 1) {
   const p = productData[idx];
