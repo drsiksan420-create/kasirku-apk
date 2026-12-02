@@ -2121,25 +2121,53 @@ function quickAddCart(idx) {
 
   let scanTimer = null;
 
+  // Fungsi utama untuk memproses barcode
+  function prosesBarcode(kode) {
+    const idx = productData.findIndex(p =>
+      String(p.code || '').trim() === kode
+    );
+
+    if (idx !== -1) {
+      quickAddCart(idx);
+      input.value = '';
+      renderQuickGrid();
+      return true;
+    }
+    return false;
+  }
+
+  // 1. Eksekusi INSTAN saat scanner mengirim tombol Enter
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(scanTimer); // Batalkan timer karena sudah langsung diproses
+      
+      const barcode = this.value.trim();
+      if (barcode) {
+        prosesBarcode(barcode);
+      }
+    }
+  });
+
+  // 2. Cadangan (Fallback) jika scanner tidak mengirim Enter
   input.addEventListener('input', function() {
     clearTimeout(scanTimer);
-
     const barcode = this.value.trim();
     if (!barcode) return;
 
     scanTimer = setTimeout(function() {
-      const idx = productData.findIndex(p =>
-        String(p.code || '').trim() === barcode
-      );
+      prosesBarcode(barcode);
+    }, 300); // 300ms sudah cukup cepat untuk scanner
+  });
 
-      if (idx !== -1) {
-        quickAddCart(idx);
-        input.value = '';
-        renderQuickGrid();
-      }
-    }, 500);
+  // 3. Auto-focus kembali ke kolom scan jika kasir mengeklik area luar (kecuali input lain)
+  document.addEventListener('click', function(e) {
+    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'SELECT') {
+      input.focus();
+    }
   });
 })();
+
   
 // Keranjang
 function addToCart(idx, qty = 1) {
