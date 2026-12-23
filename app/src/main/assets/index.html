@@ -1211,7 +1211,7 @@ td {
           <div class="pos-left">
             <div class="box">
               <div class="box-title" style="margin-bottom:10px">Katalog Produk</div>
-              <input id="quickSearchInput" placeholder="Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
+              <input id="quickSearchInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ketik nama barang atau scan barcode..." oninput="renderQuickGrid()" style="margin-bottom:8px">
               
               <!-- Filter Kategori Cepat (Rokok, Mie, Roti, dll) -->
               <div id="categoryChipsWrap" class="category-chips-bar"></div>
@@ -1856,7 +1856,7 @@ function showTab(id) {
   if (btn) btn.classList.add('active');
 
   if (id === 'dashboardTab') renderDashboard();
-  if (id === 'kasirTab') { showKasirSubView('pos'); renderQuickGrid(); renderCart(); }
+  if (id === 'kasirTab') { showKasirSubView('pos'); renderQuickGrid(); renderCart(); focusBarcodeInput(); }
   if (id === 'barangTab') renderProductList();
   if (id === 'pengaturanTab') renderPengaturan();
 }
@@ -2109,35 +2109,109 @@ function renderQuickGrid() {
   }).join('');
 }
 
+function focusBarcodeInput() {
+  const input = document.getElementById('quickSearchInput');
+  if (!input) return;
+  // Beri jeda agar tampilan POS selesai dirender sebelum fokus dipindahkan.
+  setTimeout(() => {
+    if (!document.getElementById('kasirTab')?.classList.contains('hidden')) {
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    }
+  }, 180);
+}
+
 function quickAddCart(idx) {
   addToCart(idx, 1);
   playBeep();
+  // Kembalikan fokus ke kolom scan agar barcode berikutnya bisa langsung dibaca.
+  focusBarcodeInput();
 }
 
-// FITUR TAMBAHAN: SCAN BARCODE OTOMATIS
+// SCAN BARCODE OTOMATIS (Bluetooth HID / keyboard-wedge)
 (function() {
   const input = document.getElementById('quickSearchInput');
   if (!input) return;
 
+  // Scanner Bluetooth umumnya mengirim angka seperti ketikan keyboard,
+  // lalu mengirim Enter. Timer hanya menjadi cadangan jika Enter tidak dikirim.
+  const SCAN_IDLE_MS = 350;
+  const DUPLICATE_EVENT_GUARD_MS = 90;
   let scanTimer = null;
+  let lastHandledCode = '';
+  let lastHandledAt = 0;
+
+  function normalizeCode(value) {
+    return String(value == null ? '' : value)
+      .replace(/[\r\n\t]/g, '')
+      .trim();
+  }
+
+  function findProductByCode(code) {
+    const wanted = normalizeCode(code);
+    if (!wanted) return -1;
+    return productData.findIndex(function(p) {
+      return normalizeCode(p.code || p.barcode || p.kode) === wanted;
+    });
+  }
+
+  function handleBarcode() {
+    const barcode = normalizeCode(input.value);
+    if (!barcode) return false;
+
+    const idx = findProductByCode(barcode);
+    if (idx < 0) return false; // Pencarian nama barang tetap bisa digunakan.
+
+    const now = Date.now();
+    // Mencegah satu scan dihitung dua kali saat timer dan Enter berdekatan,
+    // tetapi tetap mengizinkan scan ulang barang yang sama secara normal.
+    if (barcode === lastHandledCode && now - lastHandledAt < DUPLICATE_EVENT_GUARD_MS) {
+      input.value = '';
+      return true;
+    }
+
+    lastHandledCode = barcode;
+    lastHandledAt = now;
+    clearTimeout(scanTimer);
+    input.value = '';
+    addToCart(idx, 1);
+    playBeep();
+    renderQuickGrid();
+    focusBarcodeInput();
+    return true;
+  }
+
+  input.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' || event.keyCode === 13) {
+      event.preventDefault();
+      event.stopPropagation();
+      clearTimeout(scanTimer);
+      handleBarcode();
+    }
+  });
 
   input.addEventListener('input', function() {
     clearTimeout(scanTimer);
-
-    const barcode = this.value.trim();
-    if (!barcode) return;
-
     scanTimer = setTimeout(function() {
-      const idx = productData.findIndex(p =>
-        String(p.code || '').trim() === barcode
-      );
+      handleBarcode();
+    }, SCAN_IDLE_MS);
+  });
 
-      if (idx !== -1) {
-        quickAddCart(idx);
-        input.value = '';
-        renderQuickGrid();
-      }
-    }, 500);
+  // Jika kasir menekan tombol/kartu di area POS, kembalikan fokus ke kolom scan.
+  // Jangan mengganggu input uang, pilihan pembayaran, atau kolom teks lain.
+  const posView = document.getElementById('kasirPosView');
+  if (posView) {
+    posView.addEventListener('click', function(event) {
+      const target = event.target;
+      const isEditable = target && (
+        target.matches('input, textarea, select') || target.isContentEditable
+      );
+      if (!isEditable) focusBarcodeInput();
+    });
+  }
+
+  window.addEventListener('focus', focusBarcodeInput);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) focusBarcodeInput();
   });
 })();
   
@@ -2330,6 +2404,8 @@ async function checkout() {
   renderCart();
   renderQuickGrid();
   updateSyncBadge();
+  // Siapkan kolom scan untuk transaksi berikutnya setelah proses checkout.
+  focusBarcodeInput();
 
   // Tampilkan & Cetak Struk Otomatis
   lastReceipt = trx;
